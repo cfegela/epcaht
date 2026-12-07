@@ -73,11 +73,10 @@ function progress(list = checkIns()) {
 }
 
 /* ---------- screens ---------- */
-const logo = () => el("a", { href: "/", "aria-label": "Home" }, el("img", { class: "mini-logo", src: "/logo-400.jpg", alt: "Drink Around the World", width: 72, height: 72 }));
 
 function showMessage(text) {
   view = "message"; clearTimeout(pollTimer);
-  app.replaceChildren(el("div", { class: "center" }, logo()), el("h1", {}, text), el("p", { class: "center" }, el("a", { href: "/" }, "Back home")));
+  app.replaceChildren(el("h1", { class: "message-title" }, text), el("p", { class: "center" }, el("a", { href: "/" }, "Back home")));
 }
 
 function showCrawl() {
