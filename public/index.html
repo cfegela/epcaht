@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#122133">
+<title>Drink Around the World — EPCAHT Center</title>
+<meta name="description" content="Track your crew's Drink Around the World crawl through all 11 World Showcase countries.">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="apple-touch-icon" href="/favicon-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/app.css">
+<script>
+  // Pick the screen before first paint: / = landing, /new = setup, /c/CODE = crawl.
+  (function () {
+    var p = location.pathname;
+    document.documentElement.className = p.indexOf("/c/") === 0 ? "route-crawl" : p === "/new" || p === "/new/" ? "route-new" : "route-landing";
+  })();
+</script>
+</head>
+<body>
+<main id="app">
+  <section id="landing" class="landing">
+    <img class="hero-logo" src="/logo-1024.jpg" srcset="/logo-400.jpg 400w, /logo-1024.jpg 1024w" sizes="min(88vw, 520px)"
+         width="1024" height="1024" alt="Drink Around the World, EPCAHT Center: a cartoon globe in a captain's hat with a beer and a martini.">
+    <p class="lede">11 countries. One crew. One Captain.</p>
+    <a class="btn big" href="/new">Start a Crawl</a>
+    <a id="resume" class="btn big secondary" href="/" hidden>Resume crawl</a>
+  </section>
+
+  <form id="setup" autocomplete="off">
+    <header class="brand">
+      <a href="/" aria-label="Home"><img src="/logo-400.jpg" alt="Drink Around the World" width="200" height="200"></a>
+    </header>
+
+    <section class="card">
+      <h2>1 · Name your crew</h2>
+      <input id="team" required maxlength="40" placeholder="Team name" aria-label="Team name">
+    </section>
+
+    <section class="card">
+      <h2>2 · Who's the Captain?</h2>
+      <p class="hint flush">The Captain's phone logs every drink for the team.</p>
+      <input id="captain" required maxlength="24" placeholder="Captain's name" aria-label="Captain's name">
+    </section>
+
+    <section class="card">
+      <h2>3 · The crew <span class="muted" id="crewCount">(1/6)</span></h2>
+      <ul id="crew" class="crew-list"></ul>
+      <div class="row">
+        <input id="crewName" maxlength="24" placeholder="Add a crew member" aria-label="Crew member name">
+        <button type="button" id="addCrew" class="btn">Add</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>4 · Which way around?</h2>
+      <div class="dir-pick">
+        <label><input type="radio" name="direction" value="CLOCKWISE" checked><span><b>🇲🇽 → 🇨🇦</b>Start in Mexico<small>Clockwise, the classic</small></span></label>
+        <label><input type="radio" name="direction" value="COUNTER_CLOCKWISE"><span><b>🇨🇦 → 🇲🇽</b>Start in Canada<small>Counter-clockwise</small></span></label>
+      </div>
+    </section>
+
+    <label class="check"><input type="checkbox" id="age" required> Everyone drinking is 21 or older, and we'll drink responsibly.</label>
+
+    <button class="btn big" id="go" type="submit">Set Sail</button>
+    <p id="msg" class="hint center" role="status"></p>
+  </form>
+</main>
+<footer class="site-footer">
+  <p>Please drink responsibly. Not affiliated with or endorsed by Disney.</p>
+</footer>
+<script src="/vendor/qrcode.js" defer></script>
+<script type="module">
+  const p = location.pathname;
+  if (p.indexOf("/c/") === 0) import("/crawl.js");
+  else if (p === "/new" || p === "/new/") import("/setup.js");
+  else {
+    const last = localStorage.getItem("epcaht:last");
+    if (last && localStorage.getItem("epcaht:captain:" + last)) {
+      const r = document.getElementById("resume");
+      r.href = "/c/" + last; r.textContent = "Resume crawl " + last; r.hidden = false;
+    }
+  }
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+</script>
+</body>
+</html>

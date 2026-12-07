@@ -1,0 +1,264 @@
+﻿EPCOT Drink Around the World — App Plan & Architecture
+Comprehensive technical specifications and implementation strategy for the EPCOT World Showcase crawl tracking application.
+1. Project Overview
+The "Drink Around the World" (DATW) challenge is an iconic guest tradition spanning EPCOT's approximately 1.3-mile World Showcase promenade. This application provides a high-reliability, offline-first progressive web app (PWA) tailored specifically for park guests navigating the lagoon.
+Core Capabilities
+* Interactive Lagoon Map: High-precision map restricted to the World Showcase boundaries, showing dynamic pavilion progress and distinct venue pins.
+* Bi-Directional Crawl Support: Native support for both standard clockwise (Mexico entry) and counter-clockwise (Canada entry) progressions.
+* Pavilion & Venue Tracking: Fine-grained venue cataloging covering quick-service kiosks, cocktail lounges, and full table-service restaurants across all 11 country pavilions and bridge outposts.
+* Beverage Logging & Analytics: Granular drink logging, pricing, ratings, personal tasting notes, and completion percentages.
+* Proof of Visit Memory Capture: Fast, bandwidth-efficient photo uploads tied to individual drink check-ins, creating an exportable retrospective itinerary of the crawl.
+2. Cloudflare Full-Stack Architecture
+The platform runs entirely on Cloudflare's serverless edge infrastructure to ensure zero-cold-start responsiveness, global CDN asset delivery, and operational cost efficiency without managing containerized instances.
+Frontend & Unified Hosting (Cloudflare Workers with Static Assets)
+The client frontend is bundled as an optimized Single Page Application (e.g., React with Vite) deployed via Cloudflare Workers static asset routing. This unifies static edge asset delivery and API logic within a single configuration repository.
+
+
+Key configuration highlights in wrangler.jsonc:
+
+
+{
+  "name": "epcot-datw-app",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2024-04-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": [
+      "/api/*"
+    ]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "datw-prod",
+      "database_id": "xxxx-xxxx-xxxx"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "PHOTOS",
+      "bucket_name": "datw-photos"
+    }
+  ]
+}
+
+* SPA Fallback Routing: Setting not_found_handling: "single-page-application" serves the standard index.html for deep client links while retaining local browser routing state.
+* Execution Boundary: Specifying run_worker_first: ["/api/*"] ensures that all /api endpoints immediately bypass static lookups and invoke worker compute logic, while client bundles, SVGs, and GeoJSON boundaries are delivered with immutable cache headers directly from the edge.
+* PWA Edge Caching: Full service worker manifest registration pre-caches application shell components, the vector styling schema, and venue datasets for full functionality amid degraded park wireless conditions.
+Backend API (Cloudflare Workers)
+The API layer executes on standard V8 isolated environments across Cloudflare nodes. The worker coordinates session authentication, interaction logs, relational storage operations via env.DB, and object storage orchestration using env.PHOTOS.
+Relational Database: Cloudflare D1 (SQLite)
+Cloudflare D1 provides structured SQLite storage replicated at the edge. The schema below supports core crawl progression, venue taxonomies, and photo attribution:l
+CREATE TABLE users (
+id TEXT PRIMARY KEY,
+display_name TEXT NOT NULL,
+created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+
+CREATE TABLE venues (
+id TEXT PRIMARY KEY,
+name TEXT NOT NULL,
+pavilion TEXT NOT NULL,
+pavilion_order INTEGER NOT NULL,
+venue_type TEXT NOT NULL CHECK (venue_type IN ('WALK_UP', 'LOUNGE', 'TABLE_SERVICE', 'KIOSK')),
+requires_reservation INTEGER DEFAULT 0,
+is_indoor INTEGER DEFAULT 0,
+is_seasonal INTEGER DEFAULT 0,
+lat REAL NOT NULL,
+lng REAL NOT NULL
+);
+
+
+CREATE TABLE crawls (
+id TEXT PRIMARY KEY,
+user_id TEXT NOT NULL,
+title TEXT NOT NULL,
+direction TEXT NOT NULL CHECK (direction IN ('CLOCKWISE', 'COUNTER_CLOCKWISE')),
+started_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+completed_at TIMESTAMP,
+FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+
+CREATE TABLE check_ins (
+id TEXT PRIMARY KEY,
+crawl_id TEXT NOT NULL,
+venue_id TEXT NOT NULL,
+drink_name TEXT NOT NULL,
+rating INTEGER CHECK (rating BETWEEN 1 AND 5),
+notes TEXT,
+photo_key TEXT,
+checked_in_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+FOREIGN KEY (crawl_id) REFERENCES crawls(id) ON DELETE CASCADE,
+FOREIGN KEY (venues_id) REFERENCES venues(id)
+);
+
+
+
+### Photo Storage Architecture (Cloudflare R2)
+Cloudflare R2 houses image captures with zero egress bandwidth charges. To handle real-world mobile theme-park constraints (e.g., thermal throttling, connection drops, limited upload bandwidth), photo ingestion adheres to an optimized processing lifecycle:
+
+[Mobile Browser]
+│
+├─ 1. Client Canvas Compression (WebP, max 1600px, 80% quality)
+├─ 2. POST /api/crawls/:id/upload-url (Authenticates & returns Presigned PUT)
+├─ 3. Direct HTTP PUT to R2 (Zero Worker execution runtime)
+└─ 4. POST /api/check-ins (Commits record + photo_key to D1)
+
+
+
+1. **Client-Side Compression:** Images are intercepted via client `<input type="file">` elements, downscaled to a max dimension of 1600px, and encoded as WebP/JPEG (`quality: 0.82`) inside a Web Worker. This drops average upload payloads from 8–15 MB raw sensor captures to ~350 KB.
+2. **Presigned Upload Pipeline:** The Worker leverages `aws4fetch` alongside S3-compatible R2 credentials to generate signed, time-limited (10-minute) `PUT` targets with enforced `Content-Type` validation:
+```typescript
+import { AwsClient } from 'aws4fetch';
+
+
+export async function generatePhotoUploadUrl(env: Env, crawlId: string, checkInId: string) {
+  const aws = new AwsClient({
+    accessKeyId: env.R2_ACCESS_KEY_ID,
+    secretAccessKey: env.R2_SECRET_ACCESS_KEY,
+  });
+
+
+  const photoKey = `crawls/${crawlId}/${checkInId}.webp`;
+  const url = new URL(`https://${env.R2_BUCKET_NAME}.${env.CF_ACCOUNT_ID}.r2.cloudflarestorage.com/${photoKey}`);
+  url.searchParams.set('X-Amz-Expires', '600');
+
+
+  const signed = await aws.sign(new Request(url, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'image/webp' }
+  }));
+
+
+  return { uploadUrl: signed.url, photoKey };
+}
+
+3. Serving Layer: Static image retrieval leverages a custom sub-domain bound directly to the R2 bucket (media.datw-app.internal) backed by Cloudflare Tiered Cache, ensuring images are cached geographically near returning users.
+3. Mapping Strategy & Theme-Park UX
+EPCOT introduces unique mapping challenges: high ambient sun reflection, dense crowd interference, structural indoor attenuation, and localized venue clustering.
+Engine Architecture
+* Selected Framework: MapLibre GL JS utilizing custom vector tiles derived from OpenStreetMap (OSM).
+* Viewport Clamping: Strict bounding coordinates prevent map panning beyond the World Showcase area:
+   * Southwest: [28.3660, -81.5535]
+   * Northeast: [28.3755, -81.5430]
+   * Boundaries: maxBounds locked to lagoon perimeter; minZoom: 15.5, maxZoom: 19.5.
+Static GeoJSON Venue Extraction
+Permanent venues are served via a static, versioned GeoJSON payload cached in the client application bundle.
+
+
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-81.54685, 28.37085] },
+      "properties": {
+        "id": "cava-del-tequila",
+        "name": "La Cava del Tequila",
+        "pavilion": "Mexico",
+        "pavilion_order": 1,
+        "venue_type": "LOUNGE",
+        "requires_reservation": false,
+        "is_indoor": true,
+        "is_seasonal": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-81.54720, 28.37112] },
+      "properties": {
+        "id": "choza-de-margarita",
+        "name": "Choza de Margarita",
+        "pavilion": "Mexico",
+        "pavilion_order": 1,
+        "venue_type": "KIOSK",
+        "requires_reservation": false,
+        "is_indoor": false,
+        "is_seasonal": false
+      }
+    }
+  ]
+}
+Dedicated Theme-Park UI/UX Solutions
+* Two-Tier Pin Hierarchy:
+   * Zoom Level < 17: Displays 11 high-level Country Pavilion progress discs showing completion rings (e.g., 2/2 stops logged).
+   * Zoom Level >= 17 or Country Selection: Smoothly morphs the pavilion hub into distinct sub-venue pins (kiosks, lounges, dine-in) to eliminate cluster overlaps.
+* Vector Loop LineString: Dynamic path calculation is discarded in favor of an optimized, park-accurate LineString tracing the promenade pavement. As check-ins are logged, completed arc intervals are dynamically highlighted in the application's accent colors.
+* Geofence Fallback Logic: The app maintains a generous 40-meter radius around venues to handle GPS degradation inside metal/concrete structures (such as the Mexico Mayan Pyramid or the back alleys of Morocco). A prominent manual "Override Location" option is always available to ensure uninterrupted guest logging.
+4. World Showcase Alcohol Locations (Clockwise: Mexico to Canada)
+Pavilion Order
+	Pavilion / Location
+	Walk-up & Bar Locations (No Reservation Required)
+	Table Service (Reservations Recommended)
+	1
+	Mexico
+	La Cava del Tequila (indoor bar), Choza de Margarita (outdoor kiosk), La Cantina de San Angel (quick service)
+	San Angel Inn Restaurante, La Hacienda de San Angel
+	2
+	Norway
+	Kringla Bakeri Og Kafe, Norway Beer Cart
+	None
+	3
+	China
+	Joy of Tea (walk-up kiosk), Lotus Blossom Café
+	Nine Dragons Restaurant
+	Bonus
+	Refreshment Outpost
+	Refreshment Outpost (craft drafts and seasonal fruit rum freezes)
+	None
+	4
+	Germany
+	Sommerfest, Weinkeller (indoor wine tasting bar), Outdoor Pretzel/Beer Cart
+	Biergarten Restaurant
+	5
+	Italy
+	Tutto Gusto Wine Cellar (walk-in lounge), Gelateria Toscana, La Bottega Italiana
+	Tutto Italia Ristorante, Via Napoli Ristorante e Pizzeria
+	6
+	The American Adventure
+	Block & Hans (craft beer kiosk), Fife & Drum Tavern, Regal Eagle Smokehouse (walk-up craft draft bar)
+	None
+	7
+	Japan
+	Kabuki Cafe (kakigōri/sake), Garden House (specialty sake & draft beer kiosk), Katsura Grill
+	Shiki-Sai: Sushi Izakaya, Takumi-Tei
+	8
+	Morocco
+	Spice Road Table Bar (walk-up waterfront bar), Oasis Sweets & Sips
+	Spice Road Table
+	9
+	France
+	Les Vins des Chefs de France (slush/champagne kiosk), Les Vins de France (indoor wine bar), Les Halles Boulangerie, Crêpes À Emporter
+	Chefs de France, La Crêperie de Paris
+	10
+	United Kingdom
+	Rose & Crown Pub (walk-up pub interior), UK Beer Cart, Yorkshire County Fish Shop
+	Rose & Crown Dining Room
+	11
+	Canada
+	Popcorn in Canada (draft beers & Ottawa Apple specialty drink), Refreshment Port (Showcase entrance)
+	Le Cellier Steakhouse
+	
+
+Seasonal Festival Architecture Note: EPCOT hosts rotating global festivals for over 220 days per calendar year (Festival of the Arts, Flower & Garden, Food & Wine, and Festival of the Holidays). The database and client GeoJSON schemas include an is_seasonal: true property. When a festival is active, the app merges an auxiliary GeoJSON layer containing festival market booths (e.g., Swanky Saucy Swine, Bauernmarkt) directly into the crawl sequence.
+5. Implementation Roadmap
+Phase 1: Edge Foundation & Scaffold
+* Initialize unified repository using wrangler.jsonc with Vite + React frontend and TypeScript Worker API.
+* Provision Cloudflare D1 local/remote databases; write and execute migration scripts for users, venues, crawls, and check_ins.
+* Initialize Cloudflare R2 bucket with lifecycle rules for temporary asset isolation and test S3 presigning endpoints via aws4fetch.
+Phase 2: Cartography & Spatial Ingestion
+* Extract verified coordinates for all 35+ baseline venues and promenade midpoints using OpenStreetMap Overpass queries.
+* Construct the MapLibre GL JS base layer, defining color schemes, minimum/maximum zoom clamps, and maxBounds coordinates.
+* Build the two-tier marker cluster manager and link promenade LineString styling to the user's active direction state (CLOCKWISE vs. COUNTER_CLOCKWISE).
+Phase 3: Check-In Workflows & Asset Ingestion
+* Implement Worker API routes for check-in creation, crawl status toggling, and review aggregation.
+* Implement in-browser canvas downsampling to package uploads into WebP binaries under 400 KB.
+* Construct the end-to-end direct R2 upload flow, returning CDN URLs for dynamic client-side rendering.
+Phase 4: Theme-Park Resilience & Validation
+* Register Service Worker caching strategies: network-first for /api/* endpoints, stale-while-revalidate for map tiles and vector geometry.
+* Implement the festival toggle mechanism to overlay seasonal outdoor kitchens onto default pavilion routes.
+* Conduct live geofence verification along the World Showcase loop to calibrate GPS tolerance zones near dense structures.

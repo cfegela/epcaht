@@ -1,0 +1,27 @@
+name = "epcaht"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+# Served on *.workers.dev until epcaht.com is purchased; then add:
+# routes = [{ pattern = "epcaht.com", custom_domain = true }, { pattern = "www.epcaht.com", custom_domain = true }]
+workers_dev = true
+preview_urls = false
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+not_found_handling = "single-page-application"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "epcaht"
+database_id = "f332a3a4-c3a3-4433-924a-6336d881c21a"
+migrations_dir = "migrations"
+
+# Photos (7-day expiry lifecycle rule configured on the bucket).
+[[r2_buckets]]
+binding = "PHOTOS"
+bucket_name = "epcaht-photos"
+
+# Secret: npx wrangler secret put MAPBOX_TOKEN   (local: .dev.vars)

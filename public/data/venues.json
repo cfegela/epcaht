@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "source": "Coordinates from OpenStreetMap (© OpenStreetMap contributors, ODbL) where a venue is mapped; entries marked approx are hand-placed and need on-site verification.",
+  "bounds": [[-81.5565, 28.3635], [-81.5425, 28.3745]],
+  "pavilions": [
+    { "id": "mexico",   "name": "Mexico",                 "flag": "🇲🇽", "order": 1,  "walk": [-81.54790, 28.37115] },
+    { "id": "norway",   "name": "Norway",                 "flag": "🇳🇴", "order": 2,  "walk": [-81.54712, 28.37040] },
+    { "id": "china",    "name": "China",                  "flag": "🇨🇳", "order": 3,  "walk": [-81.54718, 28.36990] },
+    { "id": "germany",  "name": "Germany",                "flag": "🇩🇪", "order": 4,  "walk": [-81.54738, 28.36840] },
+    { "id": "italy",    "name": "Italy",                  "flag": "🇮🇹", "order": 5,  "walk": [-81.54818, 28.36790] },
+    { "id": "america",  "name": "The American Adventure", "flag": "🇺🇸", "order": 6,  "walk": [-81.54930, 28.36800] },
+    { "id": "japan",    "name": "Japan",                  "flag": "🇯🇵", "order": 7,  "walk": [-81.55040, 28.36800] },
+    { "id": "morocco",  "name": "Morocco",                "flag": "🇲🇦", "order": 8,  "walk": [-81.55120, 28.36845] },
+    { "id": "france",   "name": "France",                 "flag": "🇫🇷", "order": 9,  "walk": [-81.55205, 28.36885] },
+    { "id": "uk",       "name": "United Kingdom",         "flag": "🇬🇧", "order": 10 },
+    { "id": "canada",   "name": "Canada",                 "flag": "🇨🇦", "order": 11 }
+  ],
+  "promenade_comment": "Clockwise loop from Mexico: the OSM World Showcase Lagoon shoreline (relation 3930723) pushed 25 m inland, canals clipped, lightly smoothed.",
+  "promenade": [[-81.547786,28.37161],[-81.547753,28.371519],[-81.547728,28.371426],[-81.5477,28.37134],[-81.547651,28.371275],[-81.547591,28.371219],[-81.547511,28.371177],[-81.547426,28.371135],[-81.547343,28.371089],[-81.547267,28.371036],[-81.547207,28.370973],[-81.547155,28.370905],[-81.54711,28.370833],[-81.547074,28.370757],[-81.547038,28.370681],[-81.547001,28.370606],[-81.546966,28.370529],[-81.546932,28.370453],[-81.546899,28.370375],[-81.546873,28.370295],[-81.546864,28.370212],[-81.54687,28.370127],[-81.546873,28.370045],[-81.546865,28.369963],[-81.546631,28.369889],[-81.54633,28.3698],[-81.545939,28.36969],[-81.54556,28.369556],[-81.545199,28.369399],[-81.545069,28.369248],[-81.545003,28.369097],[-81.545033,28.368959],[-81.545323,28.368877],[-81.545624,28.368815],[-81.545937,28.368774],[-81.546258,28.368754],[-81.546578,28.368754],[-81.546658,28.368679],[-81.546748,28.36861],[-81.546836,28.368545],[-81.546919,28.36848],[-81.54701,28.368421],[-81.547107,28.36837],[-81.547198,28.368318],[-81.54729,28.36827],[-81.547395,28.368235],[-81.547497,28.368202],[-81.547606,28.368179],[-81.547706,28.368154],[-81.547793,28.36812],[-81.547872,28.368081],[-81.547953,28.368046],[-81.548035,28.368013],[-81.548136,28.368009],[-81.548234,28.368004],[-81.548321,28.367991],[-81.548407,28.367978],[-81.548486,28.367959],[-81.548556,28.367921],[-81.548633,28.367899],[-81.548722,28.367905],[-81.548817,28.367938],[-81.548913,28.367987],[-81.549006,28.368045],[-81.549098,28.368123],[-81.54918,28.368191],[-81.549251,28.368233],[-81.549317,28.36826],[-81.54938,28.368279],[-81.549439,28.368258],[-81.5495,28.36823],[-81.549563,28.36819],[-81.549632,28.368131],[-81.549707,28.368056],[-81.549786,28.367998],[-81.549868,28.367949],[-81.549953,28.367912],[-81.550036,28.367894],[-81.550114,28.367902],[-81.55019,28.367918],[-81.550264,28.367939],[-81.550336,28.367967],[-81.550405,28.367999],[-81.550478,28.368023],[-81.550557,28.368039],[-81.55064,28.36805],[-81.550726,28.368061],[-81.550827,28.368057],[-81.550932,28.368054],[-81.551036,28.368058],[-81.551138,28.36807],[-81.551243,28.368085],[-81.551332,28.368119],[-81.551418,28.368159],[-81.551494,28.368209],[-81.55157,28.368261],[-81.55165,28.368312],[-81.551731,28.368364],[-81.551809,28.36842],[-81.551897,28.368473],[-81.551986,28.368528],[-81.552078,28.368585],[-81.55217,28.368646],[-81.55226,28.368711],[-81.552341,28.368783],[-81.552412,28.368861],[-81.552468,28.368945],[-81.552515,28.369034],[-81.552558,28.369124],[-81.552614,28.369213],[-81.552667,28.369305],[-81.552719,28.369399],[-81.552766,28.369496],[-81.552789,28.369596],[-81.552758,28.369699],[-81.552677,28.3698],[-81.552486,28.369892],[-81.552291,28.369973],[-81.552116,28.370044],[-81.551972,28.370108],[-81.551845,28.370166],[-81.551815,28.370236],[-81.551782,28.370304],[-81.551743,28.37037],[-81.551698,28.370433],[-81.551696,28.370508],[-81.551689,28.370584],[-81.551675,28.370658],[-81.551658,28.370733],[-81.551632,28.370805],[-81.551584,28.370866],[-81.551537,28.370928],[-81.551497,28.370993],[-81.55146,28.371062],[-81.551432,28.371137],[-81.551404,28.371215],[-81.551368,28.37129],[-81.551321,28.371358],[-81.551265,28.371419],[-81.5512,28.371473],[-81.551121,28.371511],[-81.551035,28.371541],[-81.550951,28.371569],[-81.550866,28.371595],[-81.550781,28.371617],[-81.550701,28.371643],[-81.550621,28.371669],[-81.550541,28.371692],[-81.550457,28.371705],[-81.550371,28.371709],[-81.550286,28.371713],[-81.550201,28.37171],[-81.550115,28.371701],[-81.550032,28.371692],[-81.549951,28.371679],[-81.549871,28.371663],[-81.549793,28.371649],[-81.549718,28.371636],[-81.549644,28.371622],[-81.549571,28.371614],[-81.5495,28.371609],[-81.549429,28.371606],[-81.549358,28.371604],[-81.549286,28.371606],[-81.549213,28.371609],[-81.549139,28.371615],[-81.549062,28.371625],[-81.548983,28.371639],[-81.548901,28.371652],[-81.548814,28.37167],[-81.548726,28.371684],[-81.548637,28.371694],[-81.548545,28.3717],[-81.548451,28.371705],[-81.54836,28.3717],[-81.548273,28.371684],[-81.54816,28.3717],[-81.548049,28.371706],[-81.547947,28.371694],[-81.547866,28.371653]],
+  "bonus_stops": [
+    { "id": "outpost", "name": "Refreshment Outpost", "after": "china" }
+  ],
+  "venues": [
+    { "id": "la-cava-del-tequila",     "name": "La Cava del Tequila",            "pavilion": "mexico",  "type": "LOUNGE",        "indoor": true,  "lng": -81.547198, "lat": 28.371569, "note": "Indoor tequila bar inside the pyramid" },
+    { "id": "choza-de-margarita",      "name": "Choza de Margarita",             "pavilion": "mexico",  "type": "KIOSK",                          "lng": -81.547761, "lat": 28.371593, "note": "Outdoor margarita kiosk" },
+    { "id": "la-cantina-de-san-angel", "name": "La Cantina de San Angel",        "pavilion": "mexico",  "type": "WALK_UP",                        "lng": -81.547925, "lat": 28.371366, "note": "Lagoon-side quick service" },
+    { "id": "san-angel-inn",           "name": "San Angel Inn Restaurante",      "pavilion": "mexico",  "type": "TABLE_SERVICE", "indoor": true,  "lng": -81.547059, "lat": 28.371722 },
+    { "id": "la-hacienda-de-san-angel","name": "La Hacienda de San Angel",       "pavilion": "mexico",  "type": "TABLE_SERVICE",                  "lng": -81.547688, "lat": 28.371241 },
+
+    { "id": "kringla-bakeri",          "name": "Kringla Bakeri Og Kafe",         "pavilion": "norway",  "type": "WALK_UP",                        "lng": -81.546836, "lat": 28.370719 },
+    { "id": "norway-beer-cart",        "name": "Norway Beer Cart",               "pavilion": "norway",  "type": "KIOSK",         "approx": true,  "lng": -81.547000, "lat": 28.370450 },
+    { "id": "akershus",                "name": "Akershus Royal Banquet Hall",    "pavilion": "norway",  "type": "TABLE_SERVICE", "indoor": true,  "lng": -81.546616, "lat": 28.370482 },
+
+    { "id": "joy-of-tea",              "name": "Joy of Tea",                     "pavilion": "china",   "type": "KIOSK",         "approx": true,  "lng": -81.547050, "lat": 28.369950, "note": "Walk-up kiosk on the promenade" },
+    { "id": "lotus-blossom-cafe",      "name": "Lotus Blossom Café",             "pavilion": "china",   "type": "WALK_UP",                        "lng": -81.546466, "lat": 28.370121 },
+    { "id": "nine-dragons",            "name": "Nine Dragons Restaurant",        "pavilion": "china",   "type": "TABLE_SERVICE", "indoor": true,  "lng": -81.546697, "lat": 28.370145 },
+
+    { "id": "refreshment-outpost",     "name": "Refreshment Outpost",            "pavilion": "outpost", "type": "KIOSK",                          "lng": -81.546329, "lat": 28.369263, "note": "Bonus stop between China and Germany" },
+
+    { "id": "sommerfest",              "name": "Sommerfest",                     "pavilion": "germany", "type": "WALK_UP",                        "lng": -81.546999, "lat": 28.368070 },
+    { "id": "weinkeller",              "name": "Weinkeller",                     "pavilion": "germany", "type": "LOUNGE",        "indoor": true, "approx": true, "lng": -81.547108, "lat": 28.368479, "note": "Indoor wine tasting bar" },
+    { "id": "germany-beer-cart",       "name": "Germany Beer Cart",              "pavilion": "germany", "type": "KIOSK",         "approx": true,  "lng": -81.547250, "lat": 28.368300 },
+    { "id": "biergarten",              "name": "Biergarten Restaurant",          "pavilion": "germany", "type": "TABLE_SERVICE", "indoor": true,  "lng": -81.546761, "lat": 28.368032 },
+
+    { "id": "tutto-gusto",             "name": "Tutto Gusto Wine Cellar",        "pavilion": "italy",   "type": "LOUNGE",        "indoor": true,  "lng": -81.548052, "lat": 28.367463 },
+    { "id": "gelateria-toscana",       "name": "Gelateria Toscana",              "pavilion": "italy",   "type": "KIOSK",                          "lng": -81.547944, "lat": 28.368036 },
+    { "id": "la-bottega-italiana",     "name": "La Bottega Italiana",            "pavilion": "italy",   "type": "KIOSK",         "approx": true,  "lng": -81.548150, "lat": 28.367900 },
+    { "id": "tutto-italia",            "name": "Tutto Italia Ristorante",        "pavilion": "italy",   "type": "TABLE_SERVICE", "indoor": true,  "lng": -81.547959, "lat": 28.367510 },
+    { "id": "via-napoli",              "name": "Via Napoli Ristorante e Pizzeria","pavilion": "italy",  "type": "TABLE_SERVICE", "indoor": true,  "lng": -81.548071, "lat": 28.367175 },
+
+    { "id": "block-and-hans",          "name": "Block & Hans",                   "pavilion": "america", "type": "KIOSK",                          "lng": -81.549866, "lat": 28.367930, "note": "Craft beer kiosk" },
+    { "id": "fife-and-drum",           "name": "Fife & Drum Tavern",             "pavilion": "america", "type": "WALK_UP",                        "lng": -81.549077, "lat": 28.367891 },
+    { "id": "regal-eagle",             "name": "Regal Eagle Smokehouse",         "pavilion": "america", "type": "WALK_UP",       "indoor": true,  "lng": -81.548997, "lat": 28.367530, "note": "Craft draft bar" },
+
+    { "id": "kabuki-cafe",             "name": "Kabuki Cafe",                    "pavilion": "japan",   "type": "KIOSK",                          "lng": -81.550155, "lat": 28.367990, "note": "Kakigōri and sake" },
+    { "id": "garden-house",            "name": "Garden House",                   "pavilion": "japan",   "type": "KIOSK",                          "lng": -81.550493, "lat": 28.367643, "note": "Sake and draft beer" },
+    { "id": "katsura-grill",           "name": "Katsura Grill",                  "pavilion": "japan",   "type": "WALK_UP",                        "lng": -81.550357, "lat": 28.367515 },
+    { "id": "shiki-sai",               "name": "Shiki-Sai: Sushi Izakaya",       "pavilion": "japan",   "type": "TABLE_SERVICE", "indoor": true,  "lng": -81.550733, "lat": 28.367784 },
+    { "id": "takumi-tei",              "name": "Takumi-Tei",                     "pavilion": "japan",   "type": "TABLE_SERVICE", "indoor": true,  "lng": -81.550909, "lat": 28.367732 },
+
+    { "id": "spice-road-table-bar",    "name": "Spice Road Table Bar",           "pavilion": "morocco", "type": "WALK_UP",       "approx": true,  "lng": -81.551450, "lat": 28.368550, "note": "Walk-up waterfront bar" },
+    { "id": "oasis-sweets-sips",       "name": "Oasis Sweets & Sips",            "pavilion": "morocco", "type": "KIOSK",         "approx": true,  "lng": -81.551100, "lat": 28.368300 },
+    { "id": "spice-road-table",        "name": "Spice Road Table",               "pavilion": "morocco", "type": "TABLE_SERVICE",                  "lng": -81.551584, "lat": 28.368452 },
+
+    { "id": "les-vins-des-chefs",      "name": "Les Vins des Chefs de France",   "pavilion": "france",  "type": "KIOSK",                          "lng": -81.552322, "lat": 28.369021, "note": "Slushes and champagne" },
+    { "id": "les-vins-de-france",      "name": "Les Vins de France",             "pavilion": "france",  "type": "LOUNGE",        "indoor": true, "approx": true, "lng": -81.552800, "lat": 28.368700, "note": "Indoor wine bar" },
+    { "id": "les-halles",              "name": "Les Halles Boulangerie-Pâtisserie","pavilion": "france","type": "WALK_UP",       "indoor": true,  "lng": -81.553043, "lat": 28.368461 },
+    { "id": "crepes-a-emporter",       "name": "Crêpes à Emporter",              "pavilion": "france",  "type": "KIOSK",                          "lng": -81.552295, "lat": 28.368911 },
+    { "id": "chefs-de-france",         "name": "Chefs de France",                "pavilion": "france",  "type": "TABLE_SERVICE", "indoor": true,  "lng": -81.552553, "lat": 28.368891 },
+    { "id": "la-creperie-de-paris",    "name": "La Crêperie de Paris",           "pavilion": "france",  "type": "TABLE_SERVICE", "indoor": true,  "lng": -81.552250, "lat": 28.368574 },
+
+    { "id": "rose-and-crown-pub",      "name": "Rose & Crown Pub",               "pavilion": "uk",      "type": "LOUNGE",        "indoor": true,  "lng": -81.551628, "lat": 28.370391, "note": "Walk-up pub" },
+    { "id": "uk-beer-cart",            "name": "UK Beer Cart",                   "pavilion": "uk",      "type": "KIOSK",         "approx": true,  "lng": -81.551250, "lat": 28.370050 },
+    { "id": "yorkshire-county",        "name": "Yorkshire County Fish Shop",     "pavilion": "uk",      "type": "WALK_UP",                        "lng": -81.551758, "lat": 28.370266 },
+    { "id": "rose-and-crown-dining",   "name": "Rose & Crown Dining Room",       "pavilion": "uk",      "type": "TABLE_SERVICE",  "approx": true, "lng": -81.551500, "lat": 28.370300 },
+
+    { "id": "popcorn-in-canada",       "name": "Popcorn in Canada",              "pavilion": "canada",  "type": "KIOSK",                          "lng": -81.551079, "lat": 28.371660, "note": "Draft beer and the Ottawa Apple" },
+    { "id": "refreshment-port",        "name": "Refreshment Port",               "pavilion": "canada",  "type": "WALK_UP",                        "lng": -81.550570, "lat": 28.371769 },
+    { "id": "le-cellier",              "name": "Le Cellier Steakhouse",          "pavilion": "canada",  "type": "TABLE_SERVICE", "indoor": true,  "lng": -81.551553, "lat": 28.371621 }
+  ]
+}
