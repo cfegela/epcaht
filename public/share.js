@@ -110,7 +110,7 @@ export async function buildShareImage(r) {
   }
 
   ctx.fillStyle = MUTED; ctx.font = `500 26px ${SANS}`;
-  ctx.fillText(`EPCOT World Showcase · ${new Date().toLocaleDateString()} · ${self.location.host}`, W / 2, y + 62);
+  ctx.fillText("EPCOT World Showcase", W / 2, y + 62);
 
   const blob = await new Promise((res) => c.toBlob(res, "image/jpeg", 0.9));
   if (!blob) throw new Error("Couldn't build the recap image");
