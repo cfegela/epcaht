@@ -60,8 +60,6 @@ export function renderRecap({ state, data, places, venues, onReopen, pendingPhot
     team: crawl.team_name,
     verdict: countries === total ? "Made it around the world!" : `Made it to ${countries} of ${total} countries`,
     passport: order.map((p) => ({ flag: p.flag, name: shortName(p.name), state: done.has(p.id) ? "done" : skipped.has(p.id) ? "skipped" : "open" })),
-    statsLine: `${drinks} drink${drinks === 1 ? "" : "s"}${skipped.size ? ` · ${skipped.size} skipped` : ""}`,
-    crewLine: crawl.crew.join(" · "),
     photoUrls: pickPhotos(list, pendingPhotos),
   });
 

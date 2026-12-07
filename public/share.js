@@ -1,4 +1,4 @@
-/** Draws the shareable crawl recap (logo, passport, stats, photo grid) on a canvas and returns a JPEG blob. */
+/** Draws the shareable crawl recap (logo, team, passport, photo grid) on a canvas and returns a JPEG blob. */
 const W = 1080, PAD = 56, GAP = 20, COLS = 3, MAX_PHOTOS = 9;
 const NAVY = "#122133", PANEL = "#192c43", LINE = "#2c4566", ORANGE = "#dc7c0a", ORANGE_HI = "#f0921f", CREAM = "#faf7ee", MUTED = "#a9b3c4";
 const DISPLAY = `"Rockwell", "Roboto Slab", "Clarendon", Georgia, serif`;
@@ -35,7 +35,7 @@ function fitText(ctx, text, maxWidth, startPx, font) {
 
 /**
  * @param {{team:string, verdict:string, passport:{flag:string,name:string,state:"done"|"skipped"|"open"}[],
- *          statsLine:string, crewLine:string, photoUrls:string[]}} r
+ *          photoUrls:string[]}} r
  */
 export async function buildShareImage(r) {
   const [logo, ...imgs] = await Promise.all([loadImg("/logo-1024.jpg"), ...r.photoUrls.map(loadImg)]);
@@ -48,7 +48,7 @@ export async function buildShareImage(r) {
   const cell = Math.floor((W - PAD * 2 - GAP * (COLS - 1)) / COLS);
   const rows = Math.ceil(photos.length / COLS);
   const gridH = rows ? rows * cell + (rows - 1) * GAP : 0;
-  const H = PAD + LOGO + 24 + 80 + 64 + 40 + passH + 40 + 56 + 48 + (rows ? 40 + gridH : 0) + 90;
+  const H = PAD + LOGO + 24 + 70 + 64 + 40 + passH + (rows ? 40 + gridH : 0) + PAD;
 
   const c = document.createElement("canvas");
   c.width = W; c.height = H;
@@ -89,12 +89,7 @@ export async function buildShareImage(r) {
     }
     ctx.restore();
   });
-  y += passH + 40;
-
-  ctx.fillStyle = CREAM; ctx.font = `700 40px ${SANS}`;
-  y += 44; ctx.fillText(r.statsLine, W / 2, y);
-  ctx.fillStyle = MUTED; fitText(ctx, r.crewLine, W - PAD * 2, 30, (px) => `500 ${px}px ${SANS}`);
-  y += 48; ctx.fillText(r.crewLine, W / 2, y);
+  y += passH;
 
   if (rows) {
     y += 40;
@@ -106,11 +101,7 @@ export async function buildShareImage(r) {
       ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, x, py, cell, cell);
       ctx.restore();
     });
-    y += gridH;
   }
-
-  ctx.fillStyle = MUTED; ctx.font = `500 26px ${SANS}`;
-  ctx.fillText("EPCOT World Showcase", W / 2, y + 62);
 
   const blob = await new Promise((res) => c.toBlob(res, "image/jpeg", 0.9));
   if (!blob) throw new Error("Couldn't build the recap image");
