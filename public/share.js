@@ -1,6 +1,6 @@
 /** Draws the shareable crawl recap (logo, team, passport, photo grid) on a canvas and returns a JPEG blob. */
 const W = 1080, PAD = 56, GAP = 20, COLS = 3, MAX_PHOTOS = 9;
-const NAVY = "#122133", PANEL = "#192c43", LINE = "#2c4566", ORANGE = "#dc7c0a", ORANGE_HI = "#f0921f", CREAM = "#faf7ee", MUTED = "#a9b3c4";
+const NAVY = "#101d2e", PANEL = "#17283e", LINE = "#2a4161", ORANGE = "#dc7c0a", ORANGE_HI = "#f0921f", CREAM = "#faf7ee", MUTED = "#a9b3c4";
 const DISPLAY = `"Rockwell", "Roboto Slab", "Clarendon", Georgia, serif`;
 const SANS = "system-ui, -apple-system, sans-serif";
 const EMOJI = `"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;

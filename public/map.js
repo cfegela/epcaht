@@ -2,7 +2,7 @@
 const GL_VERSION = "v3.9.0";
 const DEFAULT_VIEW = [[-81.5540, 28.3664], [-81.5455, 28.3725]]; // the whole World Showcase loop
 const DISC_MAX_ZOOM = 17; // below: one progress disc per country; at/above: individual venue pins
-const C = { navy: "#122133", land: "#16283e", park: "#173029", water: "#1d3d5f", building: "#1f3452", road: "#2b4468", path: "#33507a", text: "#d9d2bd" };
+const C = { navy: "#101d2e", land: "#14243a", park: "#173029", water: "#1d3d5f", building: "#1f3452", road: "#2b4468", path: "#33507a", text: "#d9d2bd" };
 
 let glPromise = null;
 function loadGl() {

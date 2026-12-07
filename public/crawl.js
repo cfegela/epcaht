@@ -233,7 +233,7 @@ function qrSvg(text) {
     const NS = "http://www.w3.org/2000/svg";
     const svg = document.createElementNS(NS, "svg");
     svg.setAttribute("viewBox", `-2 -2 ${n + 4} ${n + 4}`); svg.setAttribute("shape-rendering", "crispEdges");
-    const path = document.createElementNS(NS, "path"); path.setAttribute("d", d); path.setAttribute("fill", "#122133");
+    const path = document.createElementNS(NS, "path"); path.setAttribute("d", d); path.setAttribute("fill", "#101d2e");
     svg.append(path); box.append(svg);
   } catch { return null; }
   return box;

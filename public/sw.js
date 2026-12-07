@@ -1,7 +1,7 @@
 /* App-shell cache so the crawl keeps working in World Showcase dead zones.
    Network-first for the shell (updates land immediately when online), cache fallback when offline.
    /api/* is never cached here except photos, which are immutable. */
-const SHELL = "epcaht-shell-v2", PHOTOS = "epcaht-photos-v1";
+const SHELL = "epcaht-shell-v3", PHOTOS = "epcaht-photos-v1";
 const ASSETS = ["/", "/index.html", "/app.css", "/dom.js", "/crawl.js", "/map.js", "/photo.js", "/recap.js", "/share.js", "/setup.js",
   "/data/venues.json", "/vendor/qrcode.js", "/logo-400.jpg", "/favicon-192.png", "/manifest.webmanifest"];
 

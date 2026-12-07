@@ -20,7 +20,7 @@ Live: https://epcaht.cfegela.workers.dev (moving to epcaht.com)
 - Cloudflare Workers (Hono) serving `/api/*`, with static assets from `public/` (vanilla JS modules, no build step)
 - D1 (SQLite) for crawls and check-ins
 - R2 for photos, uploaded through the Worker binding, deleted after 7 days by a bucket lifecycle rule
-- Mapbox GL JS (`dark-v11` restyled at runtime to the logo's navy, `#122133`) on OpenStreetMap data
+- Mapbox GL JS (`dark-v11` restyled at runtime to the logo's navy, `#101d2e`) on OpenStreetMap data
 - Offline-friendly: check-ins and photos queue on the phone (localStorage / IndexedDB) and sync when back online; a service worker caches the app shell
 
 ## Local dev
