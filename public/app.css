@@ -121,7 +121,6 @@ fieldset{border:0;padding:0;margin:12px 0 0}legend{font-size:.9rem;margin-bottom
 .log-actions{display:flex;gap:4px;margin:4px 0 0 30px}
 .thumbs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 0 38px}
 .thumbs img{width:72px;height:72px;object-fit:cover;border-radius:10px;display:block}
-.thumbs.big img{width:120px;height:120px}
 .thumbs a.pending{opacity:.55}
 .checkin .thumbs{margin-left:0}
 .crew-tally{list-style:none;margin:0;padding:0}
@@ -158,6 +157,8 @@ dialog.modal[open]{animation:pop .16s ease-out}
 .stat{background:var(--navy);border-radius:12px;padding:10px;text-align:center}
 .stat b{display:block;font:800 1.4rem var(--display);color:var(--orange-hi)}.stat span{font-size:.78rem;color:var(--muted)}
 #app>.btn.big{display:block;margin-bottom:10px}
+.share-img{display:block;width:100%;border-radius:12px;border:1px solid var(--line)}
+.share-actions{display:flex;gap:8px;margin-top:10px}.share-actions .btn{flex:1}
 
 /* toast */
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--cream);color:var(--navy);font-weight:700;padding:10px 16px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:.2s;z-index:100;max-width:92vw;text-align:center}
