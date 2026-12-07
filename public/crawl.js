@@ -180,7 +180,6 @@ function logItem(c) {
     el("div", { class: "log-head" }, el("span", { class: "log-flag" }, p?.flag ?? "🍹"),
       el("div", { class: "grow" }, el("b", {}, c.drink_name), el("div", { class: "muted small" }, `${v?.name ?? c.venue_id} · ${time(c.checked_in_at)}${c.queued ? " · not synced yet" : ""}`))),
     el("div", { class: "muted small" }, c.drinkers.join(", ")),
-    c.notes ? el("p", { class: "note" }, c.notes) : null,
     photos.length ? el("div", { class: "thumbs" }, ...photos.map((ph) => el("a", { href: ph.url, target: "_blank", class: ph.pending ? "pending" : "" }, el("img", { src: ph.url, alt: c.drink_name, loading: "lazy" })))) : null,
     isCaptain() && active() ? el("div", { class: "log-actions" },
       photoButton(c.id),
@@ -284,7 +283,6 @@ function openCheckIn(venueId) {
   const v = venues.get(venueId), p = places.get(v.pavilion), crew = state.crawl.crew;
   const drink = el("input", { required: "", maxlength: 80, placeholder: "What are you drinking?", "aria-label": "Drink name", autocomplete: "off" });
   const who = el("div", { class: "chips" }, ...crew.map((n) => el("label", {}, el("input", { type: "checkbox", value: n, checked: "" }), el("span", {}, n))));
-  const notes = el("textarea", { maxlength: 280, rows: 2, placeholder: "Tasting notes (optional)", "aria-label": "Tasting notes" });
   const photo = el("input", { type: "file", accept: "image/*", capture: "environment", class: "visually-hidden" });
   const photoLabel = el("span", {}, "📷 Snap it");
   const photoPrev = el("div", { class: "thumbs" });
@@ -307,7 +305,6 @@ function openCheckIn(venueId) {
     el("fieldset", {}, el("legend", {}, "Who's drinking?"), who),
     el("div", {}, el("span", { class: "label-text" }, "Photo"), el("label", { class: "btn secondary photo-pick" }, photoLabel, photo)),
     photoPrev,
-    el("label", {}, "Notes", notes),
     fence, save, msg);
 
   const d = modal(el("p", { class: "eyebrow" }, `${p.flag} ${p.name}`), el("h2", { class: "sheet-title" }, v.name), form);
@@ -318,7 +315,6 @@ function openCheckIn(venueId) {
     save.disabled = true;
     const item = {
       id: crypto.randomUUID(), venue_id: v.id, drink_name: drink.value.trim(), drinkers,
-      notes: notes.value.trim() || null,
       checked_in_at: new Date().toISOString(),
     };
     const wasNew = !progress().done.has(v.pavilion);

@@ -45,7 +45,6 @@ export function renderRecap({ state, data, places, venues, logo, onReopen, pendi
             el("div", { class: "grow" }, el("b", {}, c.drink_name),
               el("div", { class: "muted small" }, `${venues.get(c.venue_id)?.name ?? ""} · ${new Date(c.checked_in_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`))),
           el("div", { class: "muted small" }, c.drinkers.join(", ")),
-          c.notes ? el("p", { class: "note" }, c.notes) : null,
           photos.length ? el("div", { class: "thumbs big" }, ...photos.map((u) => el("a", { href: u, target: "_blank" }, el("img", { src: u, alt: c.drink_name, loading: "lazy" })))) : null);
       }) : [el("li", { class: "empty" }, "No drinks were logged.")]))),
     el("p", { class: "hint center" }, "Photos are kept for 7 days. Save your favorites!"),
