@@ -134,6 +134,10 @@ fieldset{border:0;padding:0;margin:12px 0 0}legend{font-size:.9rem;margin-bottom
 dialog.sheet{width:100%;max-width:560px;max-height:88vh;margin:auto auto 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;background:var(--navy-2);color:var(--cream);overflow:auto}
 dialog.sheet::backdrop{background:rgba(5,10,20,.6)}
 dialog.sheet[open]{animation:up .2s ease-out}
+dialog.modal{width:calc(100% - 24px);max-width:480px;max-height:calc(100dvh - 24px);margin:auto;padding:18px 16px;border:1px solid var(--line);border-radius:20px;background:var(--navy-2);color:var(--cream);overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+dialog.modal::backdrop{background:rgba(5,10,20,.7)}
+dialog.modal[open]{animation:pop .16s ease-out}
+@keyframes pop{from{transform:scale(.96);opacity:0}}
 @keyframes up{from{transform:translateY(40px);opacity:.4}}
 .sheet-close{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:0;background:var(--navy-3);color:var(--cream);font-size:1rem;cursor:pointer}
 .sheet-title{font-size:1.3rem;margin:2px 40px 6px 0}
@@ -167,4 +171,4 @@ dialog.sheet[open]{animation:up .2s ease-out}
 /* toast */
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--cream);color:var(--navy);font-weight:700;padding:10px 16px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:.2s;z-index:100;max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-@media (prefers-reduced-motion:reduce){.disc.next{animation:none}dialog.sheet[open]{animation:none}.toast{transition:none}}
+@media (prefers-reduced-motion:reduce){.disc.next{animation:none}dialog.sheet[open],dialog.modal[open]{animation:none}.toast{transition:none}}

@@ -26,5 +26,5 @@ npm run deploy
 
 ## Venue data
 
-`public/data/venues.json` is the single source for pavilions, venues and the promenade loop (the Worker imports it too).
+`public/data/venues.json` is the single source for pavilions and venues (the Worker imports it too).
 Coordinates come from OpenStreetMap; venues marked `"approx": true` were placed by hand and need checking on-site.

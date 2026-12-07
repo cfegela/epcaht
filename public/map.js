@@ -1,7 +1,7 @@
 /* World Showcase map: Mapbox GL JS on a navy-recolored Mapbox style (OSM data underneath). */
 const GL_VERSION = "v3.9.0";
 const DISC_MAX_ZOOM = 17; // below: one progress disc per country; at/above: individual venue pins
-const C = { navy: "#122133", land: "#16283e", park: "#173029", water: "#1d3d5f", building: "#1f3452", road: "#2b4468", path: "#33507a", text: "#d9d2bd", orange: "#dc7c0a" };
+const C = { navy: "#122133", land: "#16283e", park: "#173029", water: "#1d3d5f", building: "#1f3452", road: "#2b4468", path: "#33507a", text: "#d9d2bd" };
 
 let glPromise = null;
 function loadGl() {
@@ -37,40 +37,7 @@ function recolor(map) {
   }
 }
 
-/* ---- promenade loop ---- */
 const centroid = (vs) => [vs.reduce((s, v) => s + v.lng, 0) / vs.length, vs.reduce((s, v) => s + v.lat, 0) / vs.length];
-
-/** Tag each promenade point with the country it fronts (nearest venue cluster within ~140 m), so it can light up. */
-function tagPromenade(data) {
-  const places = [...data.pavilions, ...data.bonus_stops].map((p) => ({ id: p.id, c: centroid(data.venues.filter((v) => v.pavilion === p.id)) }));
-  const kx = 111320 * Math.cos(28.37 * Math.PI / 180), ky = 110540;
-  const pts = data.promenade.map((c) => {
-    let best = null, bd = 140;
-    for (const p of places) {
-      const d = Math.hypot((c[0] - p.c[0]) * kx, (c[1] - p.c[1]) * ky);
-      if (d < bd) { bd = d; best = p.id; }
-    }
-    return { c, id: best };
-  });
-  return [...pts, pts[0]];
-}
-
-function promenadeGeoJson(samples, doneIds) {
-  const features = [];
-  let cur = null;
-  for (let i = 0; i < samples.length; i++) {
-    const done = samples[i].id != null && doneIds.has(samples[i].id);
-    if (!cur || cur.done !== done) {
-      if (cur) cur.coords.push(samples[i].c); // stitch so segments touch
-      cur = { done, coords: [samples[i].c] };
-      features.push(cur);
-    } else cur.coords.push(samples[i].c);
-  }
-  return {
-    type: "FeatureCollection",
-    features: features.filter((f) => f.coords.length > 1).map((f) => ({ type: "Feature", properties: { done: f.done }, geometry: { type: "LineString", coordinates: f.coords } })),
-  };
-}
 
 const TYPE_ICON = { KIOSK: "🍹", WALK_UP: "🍺", LOUNGE: "🍸", TABLE_SERVICE: "🍽️" };
 
@@ -97,23 +64,7 @@ export async function createMap(container, { data, token, onPavilion, onVenue, o
   geo.on("geolocate", (pos) => onPosition?.(pos));
   map.addControl(geo, "top-right");
 
-  const samples = tagPromenade(data);
-  let doneIds = new Set();
-  const ready = new Promise((res) => map.on("style.load", () => {
-    recolor(map);
-    map.addSource("promenade", { type: "geojson", data: promenadeGeoJson(samples, doneIds) });
-    map.addLayer({ id: "promenade-glow", type: "line", source: "promenade", filter: ["==", ["get", "done"], true],
-      layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": C.orange, "line-width": 14, "line-opacity": 0.25, "line-blur": 4 } });
-    map.addLayer({ id: "promenade", type: "line", source: "promenade",
-      layout: { "line-cap": "round", "line-join": "round" },
-      paint: {
-        "line-color": ["case", ["get", "done"], C.orange, "#f4ecd6"],
-        "line-width": ["case", ["get", "done"], 5, 2.5],
-        "line-opacity": ["case", ["get", "done"], 1, 0.45],
-        "line-dasharray": [2, 1.5],
-      } });
-    res();
-  }));
+  map.on("style.load", () => recolor(map));
 
   /* ---- markers ---- */
   const countries = [...data.pavilions, ...data.bonus_stops.map((b) => ({ ...b, flag: "⭐", bonus: true }))];
@@ -146,16 +97,13 @@ export async function createMap(container, { data, token, onPavilion, onVenue, o
 
   return {
     /** done: Set of pavilion ids with ≥1 drink; counts: Map pavilion -> drinks; venueCounts: Map venue -> drinks */
-    async update({ done, counts, venueCounts, next }) {
-      doneIds = done;
+    update({ done, counts, venueCounts, next }) {
       for (const [id, d] of discs) {
         d.node.classList.toggle("done", done.has(id));
         d.node.classList.toggle("next", id === next);
         d.node.querySelector(".disc-n").textContent = counts.get(id) ? String(counts.get(id)) : "";
       }
       for (const [id, p] of pins) p.node.classList.toggle("done", (venueCounts.get(id) ?? 0) > 0);
-      await ready;
-      map.getSource("promenade")?.setData(promenadeGeoJson(samples, doneIds));
     },
     flyToVenue(v) { map.flyTo({ center: [v.lng, v.lat], zoom: Math.max(map.getZoom(), 17.8) }); },
     resize() { map.resize(); },

@@ -238,10 +238,13 @@ function qrSvg(text) {
 }
 
 /* ---------- sheets ---------- */
-function sheet(...kids) {
-  document.querySelector("dialog.sheet")?.remove();
+function sheet(...kids) { return dialog("sheet", kids); }
+function modal(...kids) { return dialog("modal", kids); }
+
+function dialog(kind, kids) {
+  document.querySelector("dialog.sheet, dialog.modal")?.remove();
   const close = el("button", { class: "sheet-close", type: "button", "aria-label": "Close" }, "✕");
-  const d = el("dialog", { class: "sheet" }, close, ...kids);
+  const d = el("dialog", { class: kind }, close, ...kids);
   close.onclick = () => d.close();
   d.addEventListener("close", () => d.remove());
   d.addEventListener("click", (e) => { if (e.target === d) d.close(); }); // tap the backdrop
@@ -322,7 +325,7 @@ function openCheckIn(venueId) {
     el("label", {}, "Notes", notes),
     fence, save, msg);
 
-  const d = sheet(el("p", { class: "eyebrow" }, `${p.flag} ${p.name}`), el("h2", { class: "sheet-title" }, v.name), form);
+  const d = modal(el("p", { class: "eyebrow" }, `${p.flag} ${p.name}`), el("h2", { class: "sheet-title" }, v.name), form);
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const drinkers = [...who.querySelectorAll("input:checked")].map((x) => x.value);
