@@ -91,7 +91,7 @@ crawls.get("/:code", async (c) => {
   }
   const checkIns = (ci.results as any[]).map((x) => ({
     id: x.id, venue_id: x.venue_id, pavilion_id: x.pavilion_id, drink_name: x.drink_name,
-    drinkers: JSON.parse(x.drinkers), notes: x.notes,
+    drinkers: JSON.parse(x.drinkers),
     checked_in_at: x.checked_in_at, photos: photosBy.get(x.id) ?? [],
   }));
   const done = new Set(checkIns.map((x) => x.pavilion_id).filter((p) => PAVILION_IDS.has(p)));
@@ -129,10 +129,10 @@ crawls.post("/:code/check-ins", async (c) => {
   const at = input.checked_in_at ? Math.min(now, Math.max(Date.parse(crawl.started_at), Date.parse(input.checked_in_at))) : now;
   // INSERT OR IGNORE makes an offline-queue retry of an already-stored check-in a no-op.
   await c.env.DB.prepare(
-    `INSERT OR IGNORE INTO check_ins (id, crawl_id, venue_id, pavilion_id, drink_name, drinkers, notes, checked_in_at)
-     VALUES (?,?,?,?,?,?,?,?)`)
+    `INSERT OR IGNORE INTO check_ins (id, crawl_id, venue_id, pavilion_id, drink_name, drinkers, checked_in_at)
+     VALUES (?,?,?,?,?,?,?)`)
     .bind(input.id, crawl.id, venue.id, venue.pavilion, input.drink_name, JSON.stringify(input.drinkers),
-      input.notes || null, new Date(at).toISOString()).run();
+      new Date(at).toISOString()).run();
   return c.json({ ok: true, id: input.id }, 201);
 });
 

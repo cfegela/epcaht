@@ -16,7 +16,6 @@ export const CheckInInput = z.object({
   venue_id: z.string().min(1).max(64),
   drink_name: z.string().trim().min(1).max(80),
   drinkers: z.array(Name).min(1).max(MAX_CREW),
-  notes: z.string().trim().max(280).nullable().optional(),
   checked_in_at: z.string().datetime().optional(), // when it was logged on the device (may be queued offline)
 });
 
