@@ -77,7 +77,6 @@ export function renderRecap({ state, data, places, venues, onReopen, pendingPhot
         stat(`${countries}/${total}`, "countries"),
         stat(String(drinks), "drinks"),
         skipped.size ? stat(String(skipped.size), "skipped") : null)),
-    shareCard(crawl.code),
     el("section", { class: "card" }, el("h2", {}, "The crew"),
       el("ul", { class: "crew-tally" }, ...crawl.crew.map((name) => {
         const mine = list.filter((c) => c.drinkers.includes(name));
@@ -93,6 +92,7 @@ export function renderRecap({ state, data, places, venues, onReopen, pendingPhot
               el("div", { class: "muted small" }, `${venues.get(c.venue_id)?.name ?? ""} · ${new Date(c.checked_in_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`))),
           el("div", { class: "muted small" }, c.drinkers.join(", ")))
       ) : [el("li", { class: "empty" }, "No drinks were logged.")]))),
+    shareCard(crawl.code),
     onReopen ? el("button", { class: "btn big secondary", type: "button", onclick: onReopen }, "Oops, reopen the crawl") : null,
     el("a", { class: "btn big", href: "/new" }, "Start a new crawl"),
   ].filter(Boolean);
