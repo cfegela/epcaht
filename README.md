@@ -9,7 +9,8 @@ Live: https://epcaht.com (www redirects to the apex; the workers.dev address is 
 - **One Captain, one phone.** Whoever starts the crawl is the Captain. They name the team, add up to 5 more crew (6 total), and pick a direction: start in Canada (counter-clockwise, the default) or start in Mexico (clockwise).
 - **One drink per country stamps it.** Any number of stops per country is fine. Non-alcoholic drinks don't count. Scoring is completion only: how many of the 11 countries you stamped.
 - **Logging a drink:** drink name, which crew members had it, and an optional photo.
-- **Skipping:** the Captain can skip a country from the Next Stop card or the country modal. Skipped countries are passed over for "next stop" and struck through on the passport. Logging a drink there later stamps it anyway.
+- **Staying for more:** after the first drink in a country, the Next Stop card stays there ("You're in Canada · 2 drinks here") with **Move on to …** and **Log another drink in …** buttons. Nothing advances until the Captain taps Move on.
+- **Skipping:** the Captain can skip a country from the Next Stop card or the country modal. Skipped countries are struck through on the passport, and logging a drink there later stamps it anyway. Move on and Skip both work offline and sync later.
 - **Refreshment Outpost** is a bonus stop between China and Germany. It doesn't count toward the 11.
 - **Follow-along link + QR:** anyone with the link can watch the map, passport, and drinks log live. Only the Captain can log, skip, or finish.
 - **Captain hand-off:** a private Captain link moves the role to another phone if the first one dies.
@@ -68,7 +69,7 @@ Migration order matters on the live site:
 | `POST` | `/api/crawls/:code/check-ins` | Captain | Log a drink (client-generated UUID, so offline retries are idempotent) |
 | `DELETE` | `/api/crawls/:code/check-ins/:id` | Captain | Delete a drink and its photos |
 | `PUT` | `/api/crawls/:code/check-ins/:id/photo` | Captain | Upload a JPEG (≤3 MB, 80 per crawl) |
-| `POST` | `/api/crawls/:code/skip` | Captain | `{ pavilion_id, skipped }` skip or un-skip a country |
+| `POST` | `/api/crawls/:code/skip` | Captain | `{ pavilion_id, skipped }` move on from (or skip) a country, or put it back on the route |
 | `POST` | `/api/crawls/:code/finish` | Captain | Finish (`{}`) or reopen (`{ "finished": false }`) |
 | `GET` | `/api/photos/:crawlId/:checkInId/:file` | anyone with the URL | Serve a photo |
 | `GET` | `/api/config` | anyone | Public client config (Mapbox token) |

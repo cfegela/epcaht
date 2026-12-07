@@ -4,7 +4,7 @@ import { createUploader } from "/photo.js";
 import { renderRecap, venueLabel } from "/recap.js";
 
 const code = (location.pathname.split("/")[2] || "").toUpperCase();
-const capKey = "epcaht:captain:" + code, qKey = "epcaht:queue:" + code;
+const capKey = "epcaht:captain:" + code, qKey = "epcaht:queue:" + code, passKey = "epcaht:passes:" + code;
 const app = document.getElementById("app");
 const GEOFENCE_M = 40;
 
@@ -26,6 +26,15 @@ const queue = {
   push(item) { this.save([...this.list(), item]); },
   remove(id) { this.save(this.list().filter((x) => x.id !== id)); },
   has(id) { return this.list().some((x) => x.id === id); },
+};
+
+/* "Moving on" from a country (or skipping it) is also queued, so it works in dead zones.
+   Each op is { pavilion_id, passed }; the server stores the resulting set in crawls.skipped. */
+const passes = {
+  list: () => JSON.parse(localStorage.getItem(passKey) || "[]"),
+  save: (l) => localStorage.setItem(passKey, JSON.stringify(l)),
+  push(op) { this.save([...this.list(), op]); },
+  shift() { this.save(this.list().slice(1)); },
 };
 
 const uploader = createUploader({
@@ -58,6 +67,13 @@ function route() {
   return state.crawl.direction === "COUNTER_CLOCKWISE" ? list.reverse() : list;
 }
 
+/** Countries the Captain has moved on from (or skipped): server state plus any queued ops. */
+function passedSet() {
+  const set = new Set(state.crawl.skipped ?? []);
+  if (isCaptain()) for (const op of passes.list()) op.passed ? set.add(op.pavilion_id) : set.delete(op.pavilion_id);
+  return set;
+}
+
 function progress(list = checkIns()) {
   const counts = new Map(), venueCounts = new Map();
   for (const c of list) {
@@ -65,11 +81,15 @@ function progress(list = checkIns()) {
     venueCounts.set(c.venue_id, (venueCounts.get(c.venue_id) ?? 0) + 1);
   }
   const done = new Set(counts.keys());
-  // A drink logged in a skipped country stamps it, so "done" wins over "skipped".
-  const skipped = new Set((state.crawl.skipped ?? []).filter((id) => !done.has(id)));
+  // The crew stays in a country until the Captain moves on, so they can stamp more than one drink there.
+  // "Skipped" = moved on without a drink; a drink logged there later still stamps it.
+  const passed = passedSet();
+  const skipped = new Set([...passed].filter((id) => !done.has(id)));
   const countries = data.pavilions.filter((p) => done.has(p.id)).length;
-  const next = route().find((p) => !p.bonus && !done.has(p.id) && !skipped.has(p.id))?.id ?? null;
-  return { counts, venueCounts, done, skipped, countries, next, total: data.pavilions.length };
+  const open = route().filter((p) => !p.bonus && !passed.has(p.id));
+  const next = open[0]?.id ?? null;      // the current country
+  const after = open[1]?.id ?? null;     // where "Move on" goes
+  return { counts, venueCounts, done, passed, skipped, countries, next, after, total: data.pavilions.length };
 }
 
 /* ---------- screens ---------- */
@@ -137,10 +157,25 @@ function renderCrawl() {
   const nextP = pr.next && places.get(pr.next);
   if (nextP) {
     const captain = isCaptain() && active();
-    const btn = captain ? el("button", { class: "btn big", type: "button", onclick: () => openPavilion(nextP.id) }, `Log a drink in ${nextP.name}`) : null;
-    const skip = captain ? el("button", { class: "btn ghost small skip-link", type: "button", onclick: () => setSkipped(nextP, true) }, `Skip ${short(nextP.name)}`) : null;
-    refs.next.replaceChildren(...[el("p", { class: "eyebrow" }, pr.countries || pr.skipped.size ? "Next stop" : "First stop"),
-      el("h2", { class: "next-name" }, `${nextP.flag} ${nextP.name}`), btn, skip].filter(Boolean));
+    const here = pr.counts.get(nextP.id) ?? 0;
+    const afterP = pr.after && places.get(pr.after);
+    let kids;
+    if (here) {
+      // Stamped: stay here for more drinks until the Captain moves on.
+      kids = [el("p", { class: "eyebrow" }, "You're in"),
+        el("h2", { class: "next-name" }, `${nextP.flag} ${nextP.name}`),
+        el("p", { class: "stamped-line" }, `✓ Stamped · ${here} drink${here === 1 ? "" : "s"} here`),
+        captain ? (afterP
+          ? el("button", { class: "btn big", type: "button", onclick: () => setPassed(nextP, true) }, `Move on to ${afterP.flag} ${short(afterP.name)}`)
+          : el("button", { class: "btn big", type: "button", onclick: finish }, "Finish the Crawl")) : null,
+        captain ? el("button", { class: "btn big secondary", type: "button", onclick: () => openPavilion(nextP.id) }, `Log another drink in ${short(nextP.name)}`) : null];
+    } else {
+      kids = [el("p", { class: "eyebrow" }, pr.countries || pr.passed.size ? "Next stop" : "First stop"),
+        el("h2", { class: "next-name" }, `${nextP.flag} ${nextP.name}`),
+        captain ? el("button", { class: "btn big", type: "button", onclick: () => openPavilion(nextP.id) }, `Log a drink in ${nextP.name}`) : null,
+        captain ? el("button", { class: "btn ghost small skip-link", type: "button", onclick: () => setPassed(nextP, true) }, `Skip ${short(nextP.name)}`) : null];
+    }
+    refs.next.replaceChildren(...kids.filter(Boolean));
   } else {
     const all = pr.countries === pr.total;
     refs.next.replaceChildren(...[el("p", { class: "eyebrow" }, all ? "🌍 Around the world!" : "🌍 Loop complete"),
@@ -166,9 +201,9 @@ function renderCrawl() {
       el("span", { class: "muted" }, `${mine.length} drink${mine.length === 1 ? "" : "s"} · ${countries}/11`));
   }));
 
-  refs.banner.hidden = navigator.onLine && !queue.list().length;
+  refs.banner.hidden = navigator.onLine && !queue.list().length && !passes.list().length;
   if (!navigator.onLine) refs.banner.textContent = "Offline. Drinks are saved on this phone and will sync.";
-  else if (queue.list().length) refs.banner.textContent = "Syncing drinks…";
+  else if (queue.list().length || passes.list().length) refs.banner.textContent = "Syncing…";
 
   refs.footer.replaceChildren(...(isCaptain() && active() && pr.next
     ? [el("button", { class: "btn big secondary", type: "button", onclick: finish }, "End the crawl early")]
@@ -259,13 +294,13 @@ function openPavilion(pid, focusVenue) {
   const list = checkIns().filter((c) => c.pavilion_id === pid);
   const vs = data.venues.filter((v) => v.pavilion === pid);
   const canLog = isCaptain() && active();
-  const isSkipped = !list.length && (state.crawl.skipped ?? []).includes(pid);
+  const isSkipped = !list.length && passedSet().has(pid);
   const status = p.bonus ? "Bonus stop. Doesn't count toward the 11, but it's on the way."
     : list.length ? `Stamped ✓ · ${list.length} drink${list.length > 1 ? "s" : ""} here`
     : isSkipped ? "Skipped. Log a drink here anytime to stamp it." : "Not stamped yet";
   // Skipping only makes sense for a country that isn't stamped yet.
   const skipBtn = canLog && !p.bonus && !list.length
-    ? el("button", { class: "btn secondary skip-btn", type: "button", onclick: () => { d.close(); setSkipped(p, !isSkipped); } }, isSkipped ? `Un-skip ${short(p.name)}` : `Skip ${short(p.name)}`)
+    ? el("button", { class: "btn secondary skip-btn", type: "button", onclick: () => { d.close(); setPassed(p, !isSkipped); } }, isSkipped ? `Un-skip ${short(p.name)}` : `Skip ${short(p.name)}`)
     : null;
   const d = modal(
     el("h2", { class: "sheet-title" }, `${p.flag} ${p.name}`),
@@ -350,12 +385,14 @@ async function removeCheckIn(c) {
   poll();
 }
 
-async function setSkipped(p, skipped) {
-  const res = await api("/skip", { method: "POST", body: JSON.stringify({ pavilion_id: p.id, skipped }) }).catch(() => null);
-  if (!res?.ok) { toast("Couldn't reach the server. Try again in a moment."); return; }
-  state.crawl.skipped = (await res.json()).skipped;
+/** Move on from / skip a country (passed = true), or put it back on the route (false). Works offline. */
+function setPassed(p, passed) {
+  const stamped = progress().done.has(p.id);
+  passes.push({ pavilion_id: p.id, passed });
   render();
-  toast(skipped ? `${p.flag} ${p.name} skipped` : `${p.flag} ${p.name} is back on the route`);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  toast(!passed ? `${p.flag} ${p.name} is back on the route` : stamped ? "Onward! 🚶" : `${p.flag} ${p.name} skipped`);
+  flushQueue();
 }
 
 async function finish() {
@@ -365,7 +402,7 @@ async function finish() {
     : "Finish the crawl and see the recap?";
   if (!confirm(msg)) return;
   await flushQueue();
-  if (queue.list().length) { toast("Some drinks haven't synced yet. Try again with a connection."); return; }
+  if (queue.list().length || passes.list().length) { toast("Some drinks haven't synced yet. Try again with a connection."); return; }
   const res = await api("/finish", { method: "POST", body: "{}" }).catch(() => null);
   if (!res?.ok) { toast("Couldn't reach the server. Try again in a moment."); return; }
   poll();
@@ -402,6 +439,13 @@ async function flushQueue() {
         queue.remove(item.id); await uploader.discard(item.id);
         toast(`"${item.drink_name}" couldn't be saved: ${m || "rejected"}`);
       } else break;
+    }
+    for (const op of passes.list()) {
+      let res;
+      try { res = await api("/skip", { method: "POST", body: JSON.stringify({ pavilion_id: op.pavilion_id, skipped: op.passed }) }); } catch { break; }
+      if (res.ok) { state.crawl.skipped = (await res.json()).skipped; passes.shift(); }
+      else if (res.status >= 400 && res.status < 500 && res.status !== 408 && res.status !== 429) passes.shift(); // finished crawl etc.
+      else break;
     }
   } finally { flushing = false; }
   await uploader.flush();

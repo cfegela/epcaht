@@ -106,6 +106,8 @@ fieldset{border:0;padding:0;margin:12px 0 0}legend{font-size:.9rem;margin-bottom
 .stamp.skipped .stamp-flag{opacity:.35}
 .disc.skipped{opacity:.45;border-style:dashed}
 .skip-link{display:block;margin:8px auto 0}
+.stamped-line{margin:-4px 0 10px;color:var(--orange-hi);font-weight:700;font-size:.92rem}
+.next-card .btn.big+.btn.big{margin-top:8px}
 .skip-btn{display:block;width:100%;margin-top:14px}
 .stamp.bonus{border-style:dotted}
 .stamp-n{position:absolute;top:-7px;right:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:var(--orange);color:var(--navy);font:800 .68rem/18px system-ui}

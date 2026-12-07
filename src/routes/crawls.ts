@@ -178,6 +178,8 @@ crawls.put("/:code/check-ins/:id/photo", async (c) => {
   return c.json({ ok: true, url: `/api/photos/${crawl.id}/${checkInId}/${photoId}.jpg` }, 201);
 });
 
+// Countries the Captain has moved on from. Stored in crawls.skipped (named before "move on" existed):
+// a passed country with no drinks shows as skipped; one with drinks is simply done.
 crawls.post("/:code/skip", async (c) => {
   const crawl = await captainOnly(c);
   if (crawl instanceof Response) return crawl;
