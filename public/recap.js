@@ -2,11 +2,6 @@ import { el } from "/dom.js";
 
 export const venueLabel = (v, labels) => [labels[v.type] ?? v.type, v.note].filter(Boolean).join(" · ");
 
-function duration(a, b) {
-  const m = Math.max(0, Math.round((Date.parse(b) - Date.parse(a)) / 60000));
-  return m < 60 ? `${m}m` : `${Math.floor(m / 60)}h ${m % 60}m`;
-}
-
 /** End-of-crawl recap: passport, crew stats, and the full timeline with photos. */
 export function renderRecap({ state, data, places, venues, onReopen, pendingPhotos }) {
   const { crawl, check_ins: list } = state;
@@ -21,7 +16,7 @@ export function renderRecap({ state, data, places, venues, onReopen, pendingPhot
   const stat = (n, label) => el("div", { class: "stat" }, el("b", {}, n), el("span", {}, label));
 
   return [
-    el("h1", { class: "team" }, crawl.team_name),
+    el("h1", { class: "recap-title" }, crawl.team_name),
     el("p", { class: "center recap-verdict" }, countries === total ? "🌍 Made it around the world!" : `Made it to ${countries} of ${total} countries`),
     el("section", { class: "card" },
       el("div", { class: "passport" }, ...order.map((p) => el("div", { class: "stamp" + (done.has(p.id) ? " done" : "") + (skipped.has(p.id) ? " skipped" : "") },
@@ -29,14 +24,13 @@ export function renderRecap({ state, data, places, venues, onReopen, pendingPhot
       el("div", { class: "stats" },
         stat(`${countries}/${total}`, "countries"),
         stat(String(drinks), "drinks"),
-        skipped.size ? stat(String(skipped.size), "skipped") : null,
-        stat(duration(crawl.started_at, crawl.finished_at ?? state.server_now), "on the loop"))),
+        skipped.size ? stat(String(skipped.size), "skipped") : null)),
     el("section", { class: "card" }, el("h2", {}, "The crew"),
       el("ul", { class: "crew-tally" }, ...crawl.crew.map((name) => {
         const mine = list.filter((c) => c.drinkers.includes(name));
         const n = new Set(mine.map((c) => c.pavilion_id).filter((p) => !places.get(p)?.bonus)).size;
         return el("li", {}, el("span", {}, name, name === crawl.captain_name ? el("span", { class: "tag-captain" }, "CAPTAIN") : null),
-          el("span", { class: "muted" }, `${mine.length} drinks · ${n}/${total}`));
+          el("span", { class: "muted" }, `${mine.length} drink${mine.length === 1 ? "" : "s"} · ${n}/${total}`));
       }))),
     el("section", { class: "card" }, el("h2", {}, "The journey"),
       el("ol", { class: "log" }, ...(list.length ? list.map((c) => {
