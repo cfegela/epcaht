@@ -92,6 +92,6 @@ export function renderRecap({ state, data, places, venues, onReopen, pendingPhot
       ) : [el("li", { class: "empty" }, "No drinks were logged.")]))),
     shareCard(crawl.code),
     onReopen ? el("button", { class: "btn big secondary", type: "button", onclick: onReopen }, "Oops, reopen the crawl") : null,
-    el("a", { class: "btn big", href: "/new" }, "Start a new crawl"),
+    el("a", { class: "btn big", href: "/" }, "Start a new crawl"),
   ].filter(Boolean);
 }
