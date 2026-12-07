@@ -2,7 +2,7 @@
 
 A Captain-run crawl tracker for EPCOT's World Showcase.
 
-Live: https://epcaht.cfegela.workers.dev (moving to epcaht.com)
+Live: https://epcaht.com (www redirects to the apex; the workers.dev address is disabled)
 
 ## How it plays
 

@@ -12,6 +12,10 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/app.css">
 <script>
+  // Canonical host: send www.epcaht.com to the apex (static pages never reach the Worker, so do it here).
+  if (location.hostname === "www.epcaht.com") location.replace("https://epcaht.com" + location.pathname + location.search + location.hash);
+</script>
+<script>
   // Pick the screen before first paint: / = landing, /new = setup, /c/CODE = crawl.
   (function () {
     var p = location.pathname;

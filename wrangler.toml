@@ -2,9 +2,13 @@ name = "epcaht"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
 
-# Served on *.workers.dev until epcaht.com is purchased; then add:
-# routes = [{ pattern = "epcaht.com", custom_domain = true }, { pattern = "www.epcaht.com", custom_domain = true }]
-workers_dev = true
+workers_dev = false  # epcaht.com is the only entry point
+
+# Custom domains (zone is in this Cloudflare account). Created/updated on deploy; DNS and TLS are automatic.
+routes = [
+  { pattern = "epcaht.com", custom_domain = true },
+  { pattern = "www.epcaht.com", custom_domain = true },
+]
 preview_urls = false
 
 [assets]
