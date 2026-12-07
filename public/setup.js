@@ -54,7 +54,6 @@ form.addEventListener("submit", async (e) => {
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || "Couldn't start the crawl");
     localStorage.setItem("epcaht:captain:" + data.code, data.captain_token);
-    localStorage.setItem("epcaht:last", data.code);
     location.href = "/c/" + data.code;
   } catch (err) {
     msg.textContent = err.message === "Failed to fetch" ? "No connection. Try again in a moment." : err.message;

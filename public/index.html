@@ -25,7 +25,6 @@
     <img class="hero-logo" src="/logo-1024.jpg" srcset="/logo-400.jpg 400w, /logo-1024.jpg 1024w" sizes="min(88vw, 520px)"
          width="1024" height="1024" alt="Drink Around the World, EPCAHT Center: a cartoon globe in a captain's hat with a beer and a martini.">
     <a class="btn big" href="/new">Start a Crawl</a>
-    <a id="resume" class="btn big secondary" href="/" hidden>Resume crawl</a>
   </section>
 
   <form id="setup" autocomplete="off">
@@ -75,13 +74,6 @@
   const p = location.pathname;
   if (p.indexOf("/c/") === 0) import("/crawl.js");
   else if (p === "/new" || p === "/new/") import("/setup.js");
-  else {
-    const last = localStorage.getItem("epcaht:last");
-    if (last && localStorage.getItem("epcaht:captain:" + last)) {
-      const r = document.getElementById("resume");
-      r.href = "/c/" + last; r.textContent = "Resume crawl " + last; r.hidden = false;
-    }
-  }
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
 </script>
 </body>

@@ -11,7 +11,7 @@ const GEOFENCE_M = 40;
 // A "captain link" (#t=TOKEN) hands the Captain role to another phone; strip it from the URL right away.
 const hashTok = location.hash.match(/[#&]t=([A-Za-z0-9_-]{20,})/);
 if (hashTok) {
-  localStorage.setItem(capKey, hashTok[1]); localStorage.setItem("epcaht:last", code);
+  localStorage.setItem(capKey, hashTok[1]);
   history.replaceState(null, "", location.pathname);
 }
 const token = () => localStorage.getItem(capKey);
@@ -416,8 +416,7 @@ async function poll() {
     if (res.status === 404) return showMessage("Crawl not found");
     if (!res.ok) throw new Error("bad status " + res.status);
     state = await res.json();
-    if (state.is_captain) localStorage.setItem("epcaht:last", code);
-    else if (token()) { localStorage.removeItem(capKey); } // stale token from an old crawl with this code
+    if (!state.is_captain && token()) { localStorage.removeItem(capKey); } // stale token from an old crawl with this code
     pendingPhotos = await uploader.pending();
     const want = state.crawl.status === "finished" ? "recap" : "crawl";
     if (view !== want) {
