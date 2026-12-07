@@ -42,7 +42,8 @@ export function renderRecap({ state, data, places, venues, onReopen, pendingPhot
           el("div", { class: "muted small" }, c.drinkers.join(", ")),
           photos.length ? el("div", { class: "thumbs big" }, ...photos.map((u) => el("a", { href: u, target: "_blank" }, el("img", { src: u, alt: c.drink_name, loading: "lazy" })))) : null);
       }) : [el("li", { class: "empty" }, "No drinks were logged.")]))),
-    el("p", { class: "hint center" }, "Photos are kept for 7 days. Save your favorites!"),
+    list.some((c) => c.photos.length) || pendingPhotos.length
+      ? el("p", { class: "hint center" }, "Photos are kept for 7 days. Save your favorites!") : null,
     onReopen ? el("button", { class: "btn big secondary", type: "button", onclick: onReopen }, "Oops, reopen the crawl") : null,
     el("a", { class: "btn big", href: "/new" }, "Start a new crawl"),
   ].filter(Boolean);
