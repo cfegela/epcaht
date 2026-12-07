@@ -1,5 +1,6 @@
 /* World Showcase map: Mapbox GL JS on a navy-recolored Mapbox style (OSM data underneath). */
 const GL_VERSION = "v3.9.0";
+const DEFAULT_VIEW = [[-81.5540, 28.3664], [-81.5455, 28.3725]]; // the whole World Showcase loop
 const DISC_MAX_ZOOM = 17; // below: one progress disc per country; at/above: individual venue pins
 const C = { navy: "#122133", land: "#16283e", park: "#173029", water: "#1d3d5f", building: "#1f3452", road: "#2b4468", path: "#33507a", text: "#d9d2bd" };
 
@@ -39,6 +40,25 @@ function recolor(map) {
 
 const centroid = (vs) => [vs.reduce((s, v) => s + v.lng, 0) / vs.length, vs.reduce((s, v) => s + v.lat, 0) / vs.length];
 
+/** Map button that returns to the whole-loop view. */
+function resetControl(onReset) {
+  let box;
+  return {
+    onAdd() {
+      box = document.createElement("div");
+      box.className = "mapboxgl-ctrl mapboxgl-ctrl-group";
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "reset-view"; b.title = "Show the whole World Showcase";
+      b.setAttribute("aria-label", "Reset map view");
+      b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+      b.onclick = onReset;
+      box.append(b);
+      return box;
+    },
+    onRemove() { box.remove(); },
+  };
+}
+
 const TYPE_ICON = { KIOSK: "🍹", WALK_UP: "🍺", LOUNGE: "🍸", TABLE_SERVICE: "🍽️" };
 
 /**
@@ -52,7 +72,7 @@ export async function createMap(container, { data, token, onPavilion, onVenue, o
   const map = new gl.Map({
     container,
     style: "mapbox://styles/mapbox/dark-v11",
-    bounds: [[-81.5540, 28.3664], [-81.5455, 28.3725]],
+    bounds: DEFAULT_VIEW,
     maxBounds: [sw, ne],
     minZoom: 15, maxZoom: 19.5,
     pitchWithRotate: false, dragRotate: false, touchPitch: false,
@@ -63,6 +83,7 @@ export async function createMap(container, { data, token, onPavilion, onVenue, o
   const geo = new gl.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: true, showUserHeading: true });
   geo.on("geolocate", (pos) => onPosition?.(pos));
   map.addControl(geo, "top-right");
+  map.addControl(resetControl(() => map.fitBounds(DEFAULT_VIEW, { padding: 0 })), "top-right");
 
   map.on("style.load", () => recolor(map));
 

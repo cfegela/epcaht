@@ -237,14 +237,11 @@ function qrSvg(text) {
   return box;
 }
 
-/* ---------- sheets ---------- */
-function sheet(...kids) { return dialog("sheet", kids); }
-function modal(...kids) { return dialog("modal", kids); }
-
-function dialog(kind, kids) {
-  document.querySelector("dialog.sheet, dialog.modal")?.remove();
+/* ---------- modals ---------- */
+function modal(...kids) {
+  document.querySelector("dialog.modal")?.remove();
   const close = el("button", { class: "sheet-close", type: "button", "aria-label": "Close" }, "✕");
-  const d = el("dialog", { class: kind }, close, ...kids);
+  const d = el("dialog", { class: "modal" }, close, ...kids);
   close.onclick = () => d.close();
   d.addEventListener("close", () => d.remove());
   d.addEventListener("click", (e) => { if (e.target === d) d.close(); }); // tap the backdrop
@@ -260,7 +257,7 @@ function openPavilion(pid, focusVenue) {
   const list = checkIns().filter((c) => c.pavilion_id === pid);
   const vs = data.venues.filter((v) => v.pavilion === pid);
   const canLog = isCaptain() && active();
-  const d = sheet(
+  const d = modal(
     el("h2", { class: "sheet-title" }, `${p.flag} ${p.name}`),
     el("p", { class: "hint flush" }, p.bonus ? "Bonus stop. Doesn't count toward the 11, but it's on the way." : list.length ? `Stamped ✓ · ${list.length} drink${list.length > 1 ? "s" : ""} here` : "Not stamped yet"),
     el("ul", { class: "venues" }, ...vs.map((v) => {
