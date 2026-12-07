@@ -41,7 +41,7 @@ export async function buildShareImage(r) {
   const [logo, ...imgs] = await Promise.all([loadImg("/logo-1024.jpg"), ...r.photoUrls.map(loadImg)]);
   const photos = imgs.filter(Boolean);
 
-  const LOGO = 320;
+  const LOGO = 480;
   const PCOLS = 6, pGap = 14, pCell = Math.floor((W - PAD * 2 - pGap * (PCOLS - 1)) / PCOLS), pH = 132;
   const pRows = Math.ceil(r.passport.length / PCOLS);
   const passH = pRows * pH + (pRows - 1) * pGap;
