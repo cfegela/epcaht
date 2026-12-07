@@ -1,7 +1,7 @@
 import { el } from "/dom.js";
 import { createMap } from "/map.js";
 import { createUploader } from "/photo.js";
-import { renderRecap, stars, money, venueLabel } from "/recap.js";
+import { renderRecap, venueLabel } from "/recap.js";
 
 const code = (location.pathname.split("/")[2] || "").toUpperCase();
 const capKey = "epcaht:captain:" + code, qKey = "epcaht:queue:" + code;
@@ -178,9 +178,8 @@ function logItem(c) {
   const photos = [...c.photos.map((u) => ({ url: u })), ...pendingPhotos.filter((x) => x.checkInId === c.id).map((x) => ({ url: x.url, pending: true }))];
   return el("li", {},
     el("div", { class: "log-head" }, el("span", { class: "log-flag" }, p?.flag ?? "🍹"),
-      el("div", { class: "grow" }, el("b", {}, c.drink_name), el("div", { class: "muted small" }, `${v?.name ?? c.venue_id} · ${time(c.checked_in_at)}${c.queued ? " · not synced yet" : ""}`)),
-      c.rating ? el("span", { class: "stars-sm", "aria-label": `${c.rating} of 5` }, stars(c.rating)) : null),
-    el("div", { class: "muted small" }, c.drinkers.join(", ") + (c.price_cents != null ? ` · ${money(c.price_cents)} each` : "")),
+      el("div", { class: "grow" }, el("b", {}, c.drink_name), el("div", { class: "muted small" }, `${v?.name ?? c.venue_id} · ${time(c.checked_in_at)}${c.queued ? " · not synced yet" : ""}`))),
+    el("div", { class: "muted small" }, c.drinkers.join(", ")),
     c.notes ? el("p", { class: "note" }, c.notes) : null,
     photos.length ? el("div", { class: "thumbs" }, ...photos.map((ph) => el("a", { href: ph.url, target: "_blank", class: ph.pending ? "pending" : "" }, el("img", { src: ph.url, alt: c.drink_name, loading: "lazy" })))) : null,
     isCaptain() && active() ? el("div", { class: "log-actions" },
@@ -285,14 +284,6 @@ function openCheckIn(venueId) {
   const v = venues.get(venueId), p = places.get(v.pavilion), crew = state.crawl.crew;
   const drink = el("input", { required: "", maxlength: 80, placeholder: "What are you drinking?", "aria-label": "Drink name", autocomplete: "off" });
   const who = el("div", { class: "chips" }, ...crew.map((n) => el("label", {}, el("input", { type: "checkbox", value: n, checked: "" }), el("span", {}, n))));
-  const rating = el("div", { class: "rating", role: "radiogroup", "aria-label": "Rating" }, ...[1, 2, 3, 4, 5].map((i) =>
-    el("label", {}, el("input", { type: "radio", name: "rating", value: i }), el("span", { "aria-label": `${i} star${i > 1 ? "s" : ""}` }, "★"))));
-  rating.addEventListener("click", (e) => { // tap the selected star again to clear it
-    const r = e.target.closest("label")?.querySelector("input"); if (!r) return;
-    if (r.dataset.was === "1") { r.checked = false; r.dataset.was = ""; e.preventDefault(); }
-    rating.querySelectorAll("input").forEach((x) => (x.dataset.was = x === r && r.checked ? "1" : ""));
-  });
-  const price = el("input", { type: "number", inputmode: "decimal", min: "0", max: "1000", step: "0.01", placeholder: "0.00", "aria-label": "Price per drink" });
   const notes = el("textarea", { maxlength: 280, rows: 2, placeholder: "Tasting notes (optional)", "aria-label": "Tasting notes" });
   const photo = el("input", { type: "file", accept: "image/*", capture: "environment", class: "visually-hidden" });
   const photoLabel = el("span", {}, "📷 Snap it");
@@ -314,10 +305,7 @@ function openCheckIn(venueId) {
   const form = el("form", { class: "checkin" },
     el("label", {}, "Drink", drink),
     el("fieldset", {}, el("legend", {}, "Who's drinking?"), who),
-    el("fieldset", {}, el("legend", {}, "Rating"), rating),
-    el("div", { class: "row" },
-      el("label", { class: "grow" }, "Price each ($)", price),
-      el("div", { class: "grow" }, el("span", { class: "label-text" }, "Photo"), el("label", { class: "btn secondary photo-pick" }, photoLabel, photo))),
+    el("div", {}, el("span", { class: "label-text" }, "Photo"), el("label", { class: "btn secondary photo-pick" }, photoLabel, photo)),
     photoPrev,
     el("label", {}, "Notes", notes),
     fence, save, msg);
@@ -330,8 +318,6 @@ function openCheckIn(venueId) {
     save.disabled = true;
     const item = {
       id: crypto.randomUUID(), venue_id: v.id, drink_name: drink.value.trim(), drinkers,
-      rating: Number(form.querySelector("input[name=rating]:checked")?.value) || null,
-      price_cents: price.value === "" ? null : Math.round(Number(price.value) * 100),
       notes: notes.value.trim() || null,
       checked_in_at: new Date().toISOString(),
     };

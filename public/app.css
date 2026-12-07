@@ -116,7 +116,6 @@ fieldset{border:0;padding:0;margin:12px 0 0}legend{font-size:.9rem;margin-bottom
 .log-head+div{margin-left:38px}
 .log .note{margin:4px 0 0 38px;font-style:italic;color:#d6d0bf;font-size:.9rem}
 .log-actions{display:flex;gap:4px;margin:4px 0 0 30px}
-.stars-sm{color:var(--orange-hi);font-size:.85rem;letter-spacing:1px;white-space:nowrap}
 .thumbs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 0 38px}
 .thumbs img{width:72px;height:72px;object-fit:cover;border-radius:10px;display:block}
 .thumbs.big img{width:120px;height:120px}
@@ -144,13 +143,6 @@ dialog.modal[open]{animation:pop .16s ease-out}
 .venues li.focus{background:rgba(220,124,10,.12);margin:0 -8px;padding:10px 8px;border-radius:10px}
 .done-mark{color:var(--orange-hi)}
 .checkin label{margin-top:10px}
-.rating{display:flex;gap:4px}
-.rating input{position:absolute;opacity:0;pointer-events:none}
-.rating span{font-size:2rem;line-height:1;color:var(--navy-3);cursor:pointer;padding:0 2px}
-.rating label{margin:0}
-.rating:has(input:checked) span{color:var(--orange)}
-.rating label:has(input:checked)~label span{color:var(--navy-3)}
-.rating input:focus-visible+span{outline:2px solid var(--cream);border-radius:4px}
 .label-text{display:block;font-size:.9rem;margin-top:10px}
 .checkin .photo-pick{display:block;margin-top:4px;padding:10px;font-size:.95rem}
 .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);border:0}
@@ -162,7 +154,6 @@ dialog.modal[open]{animation:pop .16s ease-out}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:14px}
 .stat{background:var(--navy);border-radius:12px;padding:10px;text-align:center}
 .stat b{display:block;font:800 1.4rem var(--display);color:var(--orange-hi)}.stat span{font-size:.78rem;color:var(--muted)}
-.top{margin:0;padding-left:20px}.top li{margin:4px 0}
 #app>.btn.big{display:block;margin-bottom:10px}
 
 /* toast */
