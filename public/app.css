@@ -22,7 +22,7 @@ a{color:var(--orange-hi)}
 .landing .btn.big{display:block;text-decoration:none;margin-bottom:10px}
 
 /* shared */
-.brand{text-align:center;margin:20px 0}.brand img{display:block;margin:0 auto;width:min(50vw,200px);height:auto}
+.brand{text-align:center;margin:8px 0 20px}.brand img{display:block;margin:0 auto;width:min(50vw,200px);height:auto}
 .card{background:var(--navy-2);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
 h1{font:700 1.5rem/1.2 var(--display);margin:.25rem 0;text-align:center}
 h2{margin:0 0 10px;font:700 1.08rem/1.25 var(--display);color:var(--cream)}
