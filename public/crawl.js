@@ -282,7 +282,7 @@ function haversine(a, b) {
 function openCheckIn(venueId) {
   const v = venues.get(venueId), p = places.get(v.pavilion), crew = state.crawl.crew;
   const drink = el("input", { required: "", maxlength: 80, placeholder: "What are you drinking?", "aria-label": "Drink name", autocomplete: "off" });
-  const who = el("div", { class: "chips" }, ...crew.map((n) => el("label", {}, el("input", { type: "checkbox", value: n, checked: "" }), el("span", {}, n))));
+  const who = el("div", { class: "chips" }, ...crew.map((n) => el("label", {}, el("input", { type: "checkbox", value: n }), el("span", {}, n))));
   const photo = el("input", { type: "file", accept: "image/*", capture: "environment", class: "visually-hidden" });
   const photoLabel = el("span", {}, "📷 Snap it");
   const photoPrev = el("div", { class: "thumbs" });
