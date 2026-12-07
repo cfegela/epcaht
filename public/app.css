@@ -102,6 +102,11 @@ fieldset{border:0;padding:0;margin:12px 0 0}legend{font-size:.9rem;margin-bottom
 .stamp.done{border:2px solid var(--orange);color:var(--cream);background:rgba(220,124,10,.14)}
 .stamp.done .stamp-flag{filter:none;opacity:1}
 .stamp.next{border-color:var(--cream)}
+.stamp.skipped{border-style:solid;border-color:var(--navy-3);text-decoration:line-through;opacity:.6}
+.stamp.skipped .stamp-flag{opacity:.35}
+.disc.skipped{opacity:.45;border-style:dashed}
+.skip-link{display:block;margin:8px auto 0}
+.skip-btn{display:block;width:100%;margin-top:14px}
 .stamp.bonus{border-style:dotted}
 .stamp-n{position:absolute;top:-7px;right:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:var(--orange);color:var(--navy);font:800 .68rem/18px system-ui}
 

@@ -118,9 +118,10 @@ export async function createMap(container, { data, token, onPavilion, onVenue, o
 
   return {
     /** done: Set of pavilion ids with ≥1 drink; counts: Map pavilion -> drinks; venueCounts: Map venue -> drinks */
-    update({ done, counts, venueCounts, next }) {
+    update({ done, skipped, counts, venueCounts, next }) {
       for (const [id, d] of discs) {
         d.node.classList.toggle("done", done.has(id));
+        d.node.classList.toggle("skipped", skipped.has(id));
         d.node.classList.toggle("next", id === next);
         d.node.querySelector(".disc-n").textContent = counts.get(id) ? String(counts.get(id)) : "";
       }

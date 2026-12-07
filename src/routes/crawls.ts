@@ -15,7 +15,7 @@ const PHOTO_GRACE_MS = 60 * 60 * 1000; // queued photos may land a while after t
 
 type CrawlRow = {
   id: string; code: string; captain_token_hash: string; team_name: string; captain_name: string;
-  crew: string; direction: string; status: string; started_at: string; finished_at: string | null;
+  crew: string; direction: string; status: string; skipped: string; started_at: string; finished_at: string | null;
 };
 
 crawls.post("/", async (c) => {
@@ -99,7 +99,7 @@ crawls.get("/:code", async (c) => {
   return c.json({
     crawl: {
       id: crawl.id, code: crawl.code, team_name: crawl.team_name, captain_name: crawl.captain_name,
-      crew: JSON.parse(crawl.crew), direction: crawl.direction, status: crawl.status,
+      crew: JSON.parse(crawl.crew), direction: crawl.direction, status: crawl.status, skipped: JSON.parse(crawl.skipped),
       started_at: crawl.started_at, finished_at: crawl.finished_at,
     },
     check_ins: checkIns,
@@ -176,6 +176,18 @@ crawls.put("/:code/check-ins/:id/photo", async (c) => {
   await c.env.DB.prepare("INSERT OR IGNORE INTO photos (id, crawl_id, check_in_id, r2_key, created_at) VALUES (?,?,?,?,?)")
     .bind(photoId, crawl.id, checkInId, key, new Date().toISOString()).run();
   return c.json({ ok: true, url: `/api/photos/${crawl.id}/${checkInId}/${photoId}.jpg` }, 201);
+});
+
+crawls.post("/:code/skip", async (c) => {
+  const crawl = await captainOnly(c);
+  if (crawl instanceof Response) return crawl;
+  if (crawl.status !== "active") return c.json({ error: "This crawl is finished" }, 409);
+  const body = (await c.req.json().catch(() => ({}))) as { pavilion_id?: string; skipped?: boolean };
+  if (!body.pavilion_id || !PAVILION_IDS.has(body.pavilion_id)) return c.json({ error: "Unknown country" }, 400);
+  const set = new Set<string>(JSON.parse(crawl.skipped));
+  if (body.skipped === false) set.delete(body.pavilion_id); else set.add(body.pavilion_id);
+  await c.env.DB.prepare("UPDATE crawls SET skipped = ? WHERE id = ?").bind(JSON.stringify([...set]), crawl.id).run();
+  return c.json({ ok: true, skipped: [...set] });
 });
 
 crawls.post("/:code/finish", async (c) => {

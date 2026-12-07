@@ -8,10 +8,11 @@ function duration(a, b) {
 }
 
 /** End-of-crawl recap: passport, crew stats, and the full timeline with photos. */
-export function renderRecap({ state, data, places, venues, logo, onReopen, pendingPhotos }) {
+export function renderRecap({ state, data, places, venues, onReopen, pendingPhotos }) {
   const { crawl, check_ins: list } = state;
   const done = new Set(list.map((c) => c.pavilion_id));
   const countries = data.pavilions.filter((p) => done.has(p.id)).length;
+  const skipped = new Set((crawl.skipped ?? []).filter((id) => !done.has(id)));
   const total = data.pavilions.length;
   const drinks = list.reduce((s, c) => s + c.drinkers.length, 0);
   const order = [...data.pavilions].sort((a, b) => a.order - b.order);
@@ -20,15 +21,15 @@ export function renderRecap({ state, data, places, venues, logo, onReopen, pendi
   const stat = (n, label) => el("div", { class: "stat" }, el("b", {}, n), el("span", {}, label));
 
   return [
-    el("div", { class: "center" }, logo),
     el("h1", { class: "team" }, crawl.team_name),
     el("p", { class: "center recap-verdict" }, countries === total ? "🌍 Made it around the world!" : `Made it to ${countries} of ${total} countries`),
     el("section", { class: "card" },
-      el("div", { class: "passport" }, ...order.map((p) => el("div", { class: "stamp" + (done.has(p.id) ? " done" : "") },
+      el("div", { class: "passport" }, ...order.map((p) => el("div", { class: "stamp" + (done.has(p.id) ? " done" : "") + (skipped.has(p.id) ? " skipped" : "") },
         el("span", { class: "stamp-flag" }, p.flag), el("span", { class: "stamp-name" }, p.name.replace("The American Adventure", "America").replace("United Kingdom", "UK"))))),
       el("div", { class: "stats" },
         stat(`${countries}/${total}`, "countries"),
         stat(String(drinks), "drinks"),
+        skipped.size ? stat(String(skipped.size), "skipped") : null,
         stat(duration(crawl.started_at, crawl.finished_at ?? state.server_now), "on the loop"))),
     el("section", { class: "card" }, el("h2", {}, "The crew"),
       el("ul", { class: "crew-tally" }, ...crawl.crew.map((name) => {

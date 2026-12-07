@@ -65,9 +65,11 @@ function progress(list = checkIns()) {
     venueCounts.set(c.venue_id, (venueCounts.get(c.venue_id) ?? 0) + 1);
   }
   const done = new Set(counts.keys());
+  // A drink logged in a skipped country stamps it, so "done" wins over "skipped".
+  const skipped = new Set((state.crawl.skipped ?? []).filter((id) => !done.has(id)));
   const countries = data.pavilions.filter((p) => done.has(p.id)).length;
-  const next = route().find((p) => !p.bonus && !done.has(p.id))?.id ?? null;
-  return { counts, venueCounts, done, countries, next, total: data.pavilions.length };
+  const next = route().find((p) => !p.bonus && !done.has(p.id) && !skipped.has(p.id))?.id ?? null;
+  return { counts, venueCounts, done, skipped, countries, next, total: data.pavilions.length };
 }
 
 /* ---------- screens ---------- */
@@ -135,19 +137,22 @@ function renderCrawl() {
   // Next up
   const nextP = pr.next && places.get(pr.next);
   if (nextP) {
-    const btn = isCaptain() && active() ? el("button", { class: "btn big", type: "button", onclick: () => openPavilion(nextP.id) }, `Log a drink in ${nextP.name}`) : null;
-    refs.next.replaceChildren(...[el("p", { class: "eyebrow" }, pr.countries ? "Next stop" : "First stop"),
-      el("h2", { class: "next-name" }, `${nextP.flag} ${nextP.name}`), btn].filter(Boolean));
+    const captain = isCaptain() && active();
+    const btn = captain ? el("button", { class: "btn big", type: "button", onclick: () => openPavilion(nextP.id) }, `Log a drink in ${nextP.name}`) : null;
+    const skip = captain ? el("button", { class: "btn ghost small skip-link", type: "button", onclick: () => setSkipped(nextP, true) }, `Skip ${short(nextP.name)}`) : null;
+    refs.next.replaceChildren(...[el("p", { class: "eyebrow" }, pr.countries || pr.skipped.size ? "Next stop" : "First stop"),
+      el("h2", { class: "next-name" }, `${nextP.flag} ${nextP.name}`), btn, skip].filter(Boolean));
   } else {
-    refs.next.replaceChildren(...[el("p", { class: "eyebrow" }, "🌍 Around the world!"),
-      el("h2", { class: "next-name" }, "All 11 countries stamped"),
+    const all = pr.countries === pr.total;
+    refs.next.replaceChildren(...[el("p", { class: "eyebrow" }, all ? "🌍 Around the world!" : "🌍 Loop complete"),
+      el("h2", { class: "next-name" }, all ? "All 11 countries stamped" : `${pr.countries} stamped · ${pr.skipped.size} skipped`),
       isCaptain() && active() ? el("button", { class: "btn big", type: "button", onclick: finish }, "Finish the Crawl") : null].filter(Boolean));
   }
 
   // Passport stamps, in walking order
   refs.passport.replaceChildren(...route().map((p) => el("button", {
-    type: "button", class: "stamp" + (pr.done.has(p.id) ? " done" : "") + (p.bonus ? " bonus" : "") + (p.id === pr.next ? " next" : ""),
-    onclick: () => openPavilion(p.id), "aria-label": `${p.name}${pr.done.has(p.id) ? ", stamped" : ""}`,
+    type: "button", class: "stamp" + (pr.done.has(p.id) ? " done" : "") + (pr.skipped.has(p.id) ? " skipped" : "") + (p.bonus ? " bonus" : "") + (p.id === pr.next ? " next" : ""),
+    onclick: () => openPavilion(p.id), "aria-label": `${p.name}${pr.done.has(p.id) ? ", stamped" : pr.skipped.has(p.id) ? ", skipped" : ""}`,
   }, el("span", { class: "stamp-flag" }, p.flag), el("span", { class: "stamp-name" }, p.bonus ? "Bonus" : short(p.name)),
     pr.counts.get(p.id) ? el("span", { class: "stamp-n" }, String(pr.counts.get(p.id))) : null)));
 
@@ -255,9 +260,17 @@ function openPavilion(pid, focusVenue) {
   const list = checkIns().filter((c) => c.pavilion_id === pid);
   const vs = data.venues.filter((v) => v.pavilion === pid);
   const canLog = isCaptain() && active();
+  const isSkipped = !list.length && (state.crawl.skipped ?? []).includes(pid);
+  const status = p.bonus ? "Bonus stop. Doesn't count toward the 11, but it's on the way."
+    : list.length ? `Stamped ✓ · ${list.length} drink${list.length > 1 ? "s" : ""} here`
+    : isSkipped ? "Skipped. Log a drink here anytime to stamp it." : "Not stamped yet";
+  // Skipping only makes sense for a country that isn't stamped yet.
+  const skipBtn = canLog && !p.bonus && !list.length
+    ? el("button", { class: "btn secondary skip-btn", type: "button", onclick: () => { d.close(); setSkipped(p, !isSkipped); } }, isSkipped ? `Un-skip ${short(p.name)}` : `Skip ${short(p.name)}`)
+    : null;
   const d = modal(
     el("h2", { class: "sheet-title" }, `${p.flag} ${p.name}`),
-    el("p", { class: "hint flush" }, p.bonus ? "Bonus stop. Doesn't count toward the 11, but it's on the way." : list.length ? `Stamped ✓ · ${list.length} drink${list.length > 1 ? "s" : ""} here` : "Not stamped yet"),
+    el("p", { class: "hint flush" }, status),
     el("ul", { class: "venues" }, ...vs.map((v) => {
       const n = list.filter((c) => c.venue_id === v.id).length;
       return el("li", { class: v.id === focusVenue ? "focus" : "" },
@@ -265,6 +278,7 @@ function openPavilion(pid, focusVenue) {
           el("div", { class: "muted small" }, venueLabel(v, TYPE_LABEL))),
         canLog ? el("button", { class: "btn small", type: "button", onclick: () => { d.close(); openCheckIn(v.id); } }, "Log drink") : null);
     })),
+    skipBtn,
   );
   if (focusVenue) {
     d.querySelector("li.focus")?.scrollIntoView({ block: "nearest" });
@@ -337,6 +351,14 @@ async function removeCheckIn(c) {
   poll();
 }
 
+async function setSkipped(p, skipped) {
+  const res = await api("/skip", { method: "POST", body: JSON.stringify({ pavilion_id: p.id, skipped }) }).catch(() => null);
+  if (!res?.ok) { toast("Couldn't reach the server. Try again in a moment."); return; }
+  state.crawl.skipped = (await res.json()).skipped;
+  render();
+  toast(skipped ? `${p.flag} ${p.name} skipped` : `${p.flag} ${p.name} is back on the route`);
+}
+
 async function finish() {
   const pr = progress();
   const msg = pr.countries < pr.total
@@ -404,7 +426,7 @@ async function poll() {
       if (want === "crawl") showCrawl();
       else { view = "recap"; window.scrollTo(0, 0); }
     }
-    if (view === "recap") app.replaceChildren(...renderRecap({ state, data, places, venues, logo: logo(), onReopen: isCaptain() ? reopen : null, pendingPhotos }));
+    if (view === "recap") app.replaceChildren(...renderRecap({ state, data, places, venues, onReopen: isCaptain() ? reopen : null, pendingPhotos }));
     else render();
   } catch (err) {
     console.error("poll failed", err);
