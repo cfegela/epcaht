@@ -17,8 +17,7 @@ a{color:var(--orange-hi)}
 
 /* landing */
 .landing{text-align:center}
-.hero-logo{display:block;width:min(88vw,520px);height:auto;margin:0 auto}
-.lede{font:700 1.15rem/1.3 var(--display);letter-spacing:.02em;margin:.25rem 0 1.25rem}
+.hero-logo{display:block;width:min(88vw,520px);height:auto;margin:0 auto 1.25rem}
 .landing .btn.big{display:block;text-decoration:none;margin-bottom:10px}
 
 /* shared */

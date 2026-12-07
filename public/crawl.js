@@ -92,7 +92,7 @@ function showCrawl() {
   refs.footer = el("div");
   app.replaceChildren(
     refs.banner,
-    el("header", { class: "topbar" }, logo(), el("div", { class: "grow" }, refs.title, refs.sub), refs.ring),
+    el("header", { class: "topbar" }, el("div", { class: "grow" }, refs.title, refs.sub), refs.ring),
     refs.mapEl,
     refs.next,
     el("section", { class: "card" }, el("h2", {}, "Passport"), refs.passport,
