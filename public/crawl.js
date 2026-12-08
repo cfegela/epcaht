@@ -329,8 +329,8 @@ function haversine(a, b) {
 
 function openCheckIn(venueId) {
   const v = venues.get(venueId), p = places.get(v.pavilion), crew = state.crawl.crew;
-  const kind = el("div", { class: "chips", role: "radiogroup", "aria-label": "Drink" },
-    ...["Beer", "Wine", "Cocktail"].map((k) => el("label", {}, el("input", { type: "radio", name: "drink-kind", value: k }), el("span", {}, k))));
+  const kind = el("div", { class: "chips" },
+    ...["Beer", "Wine", "Cocktail", "Other"].map((k) => el("label", {}, el("input", { type: "checkbox", value: k }), el("span", {}, k))));
   const who = el("div", { class: "chips" }, ...crew.map((n) => el("label", {}, el("input", { type: "checkbox", value: n }), el("span", {}, n))));
   const photo = el("input", { type: "file", accept: "image/*", capture: "environment", class: "visually-hidden" });
   const photoLabel = el("span", {}, "📷 Snap it");
@@ -359,8 +359,8 @@ function openCheckIn(venueId) {
   const d = modal(el("p", { class: "eyebrow" }, `${p.flag} ${p.name}`), el("h2", { class: "sheet-title" }, v.name), form);
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const drinkName = kind.querySelector("input:checked")?.value;
-    if (!drinkName) { msg.textContent = "Pick beer, wine or cocktail."; return; }
+    const drinkName = [...kind.querySelectorAll("input:checked")].map((x) => x.value).join(" + ");
+    if (!drinkName) { msg.textContent = "Pick at least one drink type."; return; }
     const drinkers = [...who.querySelectorAll("input:checked")].map((x) => x.value);
     if (!drinkers.length) { msg.textContent = "Pick at least one crew member."; return; }
     save.disabled = true;
