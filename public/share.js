@@ -3,6 +3,7 @@ const W = 1080, PAD = 56, GAP = 20, COLS = 3, MAX_PHOTOS = 9;
 const NAVY = "#101d2e", PANEL = "#17283e", LINE = "#2a4161", ORANGE = "#dc7c0a", ORANGE_HI = "#f0921f", CREAM = "#faf7ee", MUTED = "#a9b3c4";
 const DISPLAY = `"Rockwell", "Roboto Slab", "Clarendon", Georgia, serif`;
 const SANS = "system-ui, -apple-system, sans-serif";
+const URL_TEXT = "https://www.epcaht.com", URL_H = 48 + 30;
 const EMOJI = `"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
 
 const loadImg = (src) => new Promise((res) => {
@@ -48,7 +49,7 @@ export async function buildShareImage(r) {
   const cell = Math.floor((W - PAD * 2 - GAP * (COLS - 1)) / COLS);
   const rows = Math.ceil(photos.length / COLS);
   const gridH = rows ? rows * cell + (rows - 1) * GAP : 0;
-  const H = PAD + LOGO + 24 + 70 + 64 + 40 + passH + (rows ? 40 + gridH : 0) + PAD;
+  const H = PAD + LOGO + 24 + 70 + 64 + 40 + passH + (rows ? 40 + gridH : 0) + URL_H + PAD;
 
   const c = document.createElement("canvas");
   c.width = W; c.height = H;
@@ -101,7 +102,12 @@ export async function buildShareImage(r) {
       ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, x, py, cell, cell);
       ctx.restore();
     });
+    y += gridH;
   }
+
+  y += URL_H;
+  ctx.font = `600 30px ${SANS}`; ctx.fillStyle = MUTED;
+  ctx.fillText(URL_TEXT, W / 2, y);
 
   const blob = await new Promise((res) => c.toBlob(res, "image/jpeg", 0.9));
   if (!blob) throw new Error("Couldn't build the recap image");

@@ -329,7 +329,8 @@ function haversine(a, b) {
 
 function openCheckIn(venueId) {
   const v = venues.get(venueId), p = places.get(v.pavilion), crew = state.crawl.crew;
-  const drink = el("input", { required: "", maxlength: 80, placeholder: "What are you drinking?", "aria-label": "Drink name", autocomplete: "off" });
+  const kind = el("div", { class: "chips", role: "radiogroup", "aria-label": "Drink" },
+    ...["Beer", "Wine", "Cocktail"].map((k) => el("label", {}, el("input", { type: "radio", name: "drink-kind", value: k }), el("span", {}, k))));
   const who = el("div", { class: "chips" }, ...crew.map((n) => el("label", {}, el("input", { type: "checkbox", value: n }), el("span", {}, n))));
   const photo = el("input", { type: "file", accept: "image/*", capture: "environment", class: "visually-hidden" });
   const photoLabel = el("span", {}, "📷 Snap it");
@@ -349,7 +350,7 @@ function openCheckIn(venueId) {
 
   const save = el("button", { class: "btn big", type: "submit" }, "Cheers! Log it");
   const form = el("form", { class: "checkin" },
-    el("label", {}, "Drink", drink),
+    el("fieldset", {}, el("legend", {}, "Drink"), kind),
     el("fieldset", {}, el("legend", {}, "Who's drinking?"), who),
     el("div", {}, el("span", { class: "label-text" }, "Photo"), el("label", { class: "btn secondary photo-pick" }, photoLabel, photo)),
     photoPrev,
@@ -358,11 +359,13 @@ function openCheckIn(venueId) {
   const d = modal(el("p", { class: "eyebrow" }, `${p.flag} ${p.name}`), el("h2", { class: "sheet-title" }, v.name), form);
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
+    const drinkName = kind.querySelector("input:checked")?.value;
+    if (!drinkName) { msg.textContent = "Pick beer, wine or cocktail."; return; }
     const drinkers = [...who.querySelectorAll("input:checked")].map((x) => x.value);
     if (!drinkers.length) { msg.textContent = "Pick at least one crew member."; return; }
     save.disabled = true;
     const item = {
-      id: crypto.randomUUID(), venue_id: v.id, drink_name: drink.value.trim(), drinkers,
+      id: crypto.randomUUID(), venue_id: v.id, drink_name: drinkName, drinkers,
       checked_in_at: new Date().toISOString(),
     };
     const wasNew = !progress().done.has(v.pavilion);
@@ -373,7 +376,6 @@ function openCheckIn(venueId) {
     if (wasNew && !p.bonus) toast(`${p.flag} ${p.name} stamped!`);
     flushQueue();
   });
-  drink.focus();
 }
 
 async function removeCheckIn(c) {
